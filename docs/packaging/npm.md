@@ -9,6 +9,12 @@
   can lead the tag push by minutes (transient 404, next run heals).
 - `nodejsXX` major pins (openclaw, devcontainers-cli, rea-agents) need a
   manual major flip at EOL — a `%global node_major` keeps it one line.
+- JS CLIs that shell out to plain `npm` at runtime (pi's package
+  install/update flows) must require the unversioned binary by path: the
+  provider varies per release (`nodejs-npm` on F43/EPEL, the
+  `nodejsXX-npm-bin` family from F44) and a plain nodejsXX require leaves
+  the binary missing (pi-coding-agent: "spawn npm ENOENT"). The solver
+  completes the file require against the installed major when one exists.
 
 - Fedora nodejs builds are small-icu: `Intl.Segmenter().segment()`
   dereferences a null BreakIterator when no ICU data is present and kills

@@ -37,6 +37,11 @@ BuildRequires:  nodejs24-full-i18n
 # succeed, so the user-level downloader never runs
 Requires:       fd-find
 Requires:       ripgrep
+# pi shells out to plain npm for its package install/update flows; the
+# unversioned binary belongs to whichever nodejs major is default on the
+# release (nodejs-npm on F43/EPEL, the -npm-bin family from F44), so
+# require the file and let rpm resolve the provider per release
+Requires:       /usr/bin/npm
 
 # env-node shebangs across the npm payload; the wrapper is the entrypoint
 %global __brp_mangle_shebangs %{nil}
