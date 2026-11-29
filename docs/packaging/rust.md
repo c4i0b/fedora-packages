@@ -84,10 +84,11 @@
 - GUI Rust apps: winit/wgpu dlopen their X11/Wayland/Vulkan/Xi/Xrandr
   client libs, which Rust binaries never auto-Require — list each one;
   re-check the set on every wgpu major bump.
-- F43's rustc pairs an older backend with a newer stdarch: rten-gemm's
-  avx512 VNNI fast path dies with "intrinsic signature mismatch" —
-  pdfcraft carries a source carve keyed on a comment anchor; re-check
-  which releases need it on each branch.
+- F43's rustc pairs an older backend with a newer stdarch: any crate using
+  the avx512 VNNI intrinsic dies with "intrinsic signature mismatch" —
+  pdfcraft (rten-gemm) and lightcraft (candle-core) carry %prep source
+  carves with loud anchor asserts; re-check which releases need them on
+  each branch.
 - `aws-lc-sys` (common via rustls/reqwest) refuses RPM's `-O2`: drop it with
   `%global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')` —
   plain `export CFLAGS` gets overridden by the %cargo macros.
