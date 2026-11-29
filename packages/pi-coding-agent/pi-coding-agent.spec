@@ -26,6 +26,12 @@ BuildRequires:  nodejs24-npm
 # the floor from package.json, this macro is only the Requires fallback
 %global node_floor 22.19.0
 Requires:       nodejs24 >= 1:%{node_floor}
+# Fedora nodejs is built small-icu: Intl.Segmenter().segment() derefs a null
+# BreakIterator without the full-i18n data and kills the process (SIGSEGV,
+# nodejs/node#51752, earendil-works/pi#6359) — pi's TUI calls it on the first
+# render, so the ICU data is not optional
+Requires:       nodejs24-full-i18n
+BuildRequires:  nodejs24-full-i18n
 
 # env-node shebangs across the npm payload; the wrapper is the entrypoint
 %global __brp_mangle_shebangs %{nil}
@@ -69,6 +75,10 @@ exec /usr/bin/node-24 /usr/lib/node_modules/pi-coding-agent/dist/bundle/cli.js "
 EOF
 
 %check
+# probe the small-icu Segmenter crash (see the full-i18n Requires above) so
+# a future nodejs change re-breaks this build instead of the user's terminal
+HOME=%{_builddir} %{_bindir}/node-24 -e \
+    'new Intl.Segmenter("en", {granularity: "grapheme"}).segment("hello world")'
 # pi hard-exits on Node below its engines floor, which can be newer than
 # the distro nodejs24 (updates lag updates-testing); smoke-run only where
 # the buildroot nodejs24 meets the floor. The floor comes from the

@@ -10,6 +10,15 @@
 - `nodejsXX` major pins (openclaw, devcontainers-cli, rea-agents) need a
   manual major flip at EOL — a `%global node_major` keeps it one line.
 
+- Fedora nodejs builds are small-icu: `Intl.Segmenter().segment()`
+  dereferences a null BreakIterator when no ICU data is present and kills
+  the process with SIGSEGV (nodejs/node#51752) — RHEL nodejs ships working
+  data, Fedora splits it into `nodejsXX-full-i18n`. Any app whose runtime
+  touches Intl.Segmenter (TUIs measuring grapheme width — pi-coding-agent,
+  earendil-works/pi#6359) must hard-Require the `-full-i18n` subpackage for
+  the wrapped major (exists in every chroot incl. EL10 AppStream) and probe
+  the segmenter call in check, so the missing data fails the build rather
+  than the first TUI render.
 - Yargs CLIs without a `completion` command still answer
   `--get-yargs-completions`: ship the canonical yargs bash shim (candidates
   come from the binary; never hand-write them) and smoke it in `%check`
