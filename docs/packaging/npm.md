@@ -19,6 +19,10 @@
   the wrapped major (exists in every chroot incl. EL10 AppStream) and probe
   the segmenter call in check, so the missing data fails the build rather
   than the first TUI render.
+- Agent CLIs that probe PATH before self-downloading helper binaries (pi
+  resolves fd/fdfind/rg via systemBinaryNames, then falls back to a
+  user-level downloader) should hard-Require the distro packages (fd-find,
+  ripgrep) so the downloader never runs; on EL10 both live in EPEL.
 - Yargs CLIs without a `completion` command still answer
   `--get-yargs-completions`: ship the canonical yargs bash shim (candidates
   come from the binary; never hand-write them) and smoke it in `%check`

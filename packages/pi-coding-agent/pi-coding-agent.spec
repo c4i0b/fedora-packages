@@ -32,6 +32,11 @@ Requires:       nodejs24 >= 1:%{node_floor}
 # render, so the ICU data is not optional
 Requires:       nodejs24-full-i18n
 BuildRequires:  nodejs24-full-i18n
+# pi probes PATH (fd, fdfind, rg) before downloading user-level copies of
+# fd/ripgrep into its own dir; the distro packages make that probe always
+# succeed, so the user-level downloader never runs
+Requires:       fd-find
+Requires:       ripgrep
 
 # env-node shebangs across the npm payload; the wrapper is the entrypoint
 %global __brp_mangle_shebangs %{nil}
