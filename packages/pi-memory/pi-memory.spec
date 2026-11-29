@@ -1,0 +1,65 @@
+# pi coding agent extension: the plain npm payload installs under the system
+# share dir (no runtime deps to vendor). pi has no fish-style vendor
+# auto-discovery, so each user enables the extension once with
+# "pi install /usr/share/pi-coding-agent/extensions/pi-memory"; pi records
+# the path and loads it in place, so RPM updates flow without copying.
+%global extdir %{_datadir}/pi-coding-agent/extensions/%{name}
+
+Name:           pi-memory
+Version:        0.4.2
+Release:        1%{?dist}
+Summary:        Persistent memory for the pi coding agent (daily log, long-term memory)
+BuildArch:      noarch
+
+License:        MIT
+URL:            https://github.com/jayzeng/pi-memory
+Source0:        https://registry.npmjs.org/%{name}/-/%{name}-%{version}.tgz
+
+BuildRequires:  pi-coding-agent
+Requires:       pi-coding-agent
+
+%description
+Memory extension for the pi coding agent with qmd-powered semantic search
+across daily logs, long-term memory and a scratchpad, so the agent recalls
+decisions and project context across sessions and projects instead of
+starting from zero.
+
+Each user enables this extension once:
+
+    pi install /usr/share/pi-coding-agent/extensions/pi-memory
+
+Pi loads the extension from that path in place; RPM updates apply directly.
+
+%prep
+%autosetup -n package
+
+%build
+
+%install
+install -d %{buildroot}%{extdir}
+cp -a . %{buildroot}%{extdir}/
+
+%check
+# pi exits 0 even when extension loading fails, so gate on the stderr marker
+# (no model or network needed; exercises the same settings.json activation
+# path a user gets from "pi install")
+checkhome=%{_builddir}/pi-ext-check
+install -d "$checkhome/agent"
+printf '{"packages":["%{buildroot}%{extdir}"]}\n' > "$checkhome/agent/settings.json"
+HOME="$checkhome" PI_CODING_AGENT_DIR="$checkhome/agent" timeout 120 pi --list-models \
+    >/dev/null 2>"$checkhome/err" || true
+if grep -q "Failed to load extension" "$checkhome/err"; then
+    cat "$checkhome/err" >&2
+    exit 1
+fi
+
+%files
+%license LICENSE
+%doc README.md CHANGELOG.md
+%dir %{_datadir}/pi-coding-agent
+%dir %{_datadir}/pi-coding-agent/extensions
+%{extdir}
+
+%changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.4.2-1
+- Initial package

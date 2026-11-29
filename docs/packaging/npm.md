@@ -51,6 +51,24 @@
   to a `%global`), so version bumps don't re-break the build; keep the
   protective `Requires: nodejsXX >= 1:<floor>` (epoch 1) without a
   BuildRequires floor (see rea-agents).
+- Pi extensions (pi-web-access, pi-subagents, pi-lens, pi-simplify,
+  pi-memory; scaffold with the pi-extension template) have no fish-style
+  vendor auto-discovery: pi loads extensions only from user/project dirs
+  and settings entries. Ship the npm payload (plus node_modules vendored at
+  build time when the package declares runtime deps) under
+  /usr/share/pi-coding-agent/extensions/<name> and have each user enable it
+  once with `pi install <path>` — pi records the path and loads it in
+  place, so RPM updates flow through without copying (loading from
+  read-only dirs is verified to work). Vendoring uses the openclaw flag set
+  plus `--legacy-peer-deps`: the peers (typebox, the pi runtime packages)
+  are host-provided by pi, never installed into node_modules. The check
+  section runs `pi --list-models` with a scratch agent dir whose settings
+  point at the installed tree: pi exits 0 even when an extension fails to
+  load, so gate on the "Failed to load extension" stderr marker — no model
+  or network needed. Native deps (the @ast-grep class, pi-lens) break
+  noarch: drop the noarch tag, add ExclusiveArch and the
+  missing-build-ids waiver — npm installs the matching platform optional
+  deps per build arch, so no manual platform trimming is needed.
 - Tauri source builds need the frontend compiled in `%build`
   before cargo — `npx nx run <app>:build` writes the `frontendDist` the
   tauri-build script embeds — plus `pkgconfig(webkit2gtk-4.1)`, gtk3 and
