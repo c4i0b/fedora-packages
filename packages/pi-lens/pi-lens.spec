@@ -18,7 +18,7 @@ ExclusiveArch:  x86_64 aarch64
 
 Name:           pi-lens
 Version:        4.5.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Real-time code feedback for the pi coding agent (LSP, linters, analysis)
 
 License:        MIT
@@ -74,6 +74,10 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 %license LICENSE
 %doc README.md
@@ -82,5 +86,8 @@ fi
 %{extdir}
 
 %changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 4.5.3-2
+- Print the per-user activation command at install time
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 4.5.3-1
 - Initial package

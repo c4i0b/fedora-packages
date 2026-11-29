@@ -7,7 +7,7 @@
 
 Name:           pi-subagents
 Version:        0.90.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Subagent delegation and scripted workflows for the pi coding agent
 BuildArch:      noarch
 
@@ -59,6 +59,10 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 %license LICENSE
 %doc README.md CHANGELOG.md
@@ -67,5 +71,8 @@ fi
 %{extdir}
 
 %changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.90.0-2
+- Print the per-user activation command at install time
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.90.0-1
 - Initial package

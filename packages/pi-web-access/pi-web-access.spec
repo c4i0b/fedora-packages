@@ -7,7 +7,7 @@
 
 Name:           pi-web-access
 Version:        0.48.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Web access tools for the pi coding agent (search, fetch, PDF, YouTube)
 BuildArch:      noarch
 
@@ -66,6 +66,10 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 %license LICENSE
 %doc README.md
@@ -74,5 +78,8 @@ fi
 %{extdir}
 
 %changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.48.0-2
+- Print the per-user activation command at install time
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.48.0-1
 - Initial package

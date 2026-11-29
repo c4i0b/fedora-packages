@@ -68,6 +68,12 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+# pi has no system-wide auto-discovery; dnf prints the activation hint
+# (the user runs it once, then loads persist across updates)
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 %license __LICENSEFILE__
 %doc README.md

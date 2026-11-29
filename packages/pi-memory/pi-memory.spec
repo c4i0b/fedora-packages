@@ -7,7 +7,7 @@
 
 Name:           pi-memory
 Version:        0.4.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Persistent memory for the pi coding agent (daily log, long-term memory)
 BuildArch:      noarch
 
@@ -53,6 +53,10 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 %license LICENSE
 %doc README.md CHANGELOG.md
@@ -61,5 +65,8 @@ fi
 %{extdir}
 
 %changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.4.2-2
+- Print the per-user activation command at install time
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.4.2-1
 - Initial package

@@ -7,7 +7,7 @@
 
 Name:           pi-simplify
 Version:        0.2.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Code review of recent changes for the pi coding agent
 BuildArch:      noarch
 
@@ -52,6 +52,10 @@ if grep -q "Failed to load extension" "$checkhome/err"; then
     exit 1
 fi
 
+%post
+echo "Enable this extension for your user with:"
+echo "    pi install %{extdir}"
+
 %files
 # no license file ships in the npm tarball; MIT is declared in package.json
 # and in the source repository
@@ -61,5 +65,8 @@ fi
 %{extdir}
 
 %changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.2.3-2
+- Print the per-user activation command at install time
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.2.3-1
 - Initial package
