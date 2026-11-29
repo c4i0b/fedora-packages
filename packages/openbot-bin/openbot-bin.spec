@@ -1,0 +1,98 @@
+# Electron bundle shipped as an AppImage: the bundled runtime IS the product
+# (-bin policy), extracted and installed as-is. License is PolyForm
+# Noncommercial — not OSI, not Fedora-legal; acceptable for this personal
+# (noncommercial) COPR only.
+%global debug_package %{nil}
+%global __strip /bin/true
+
+# Bundled Electron must not leak into rpm provides/requires
+%global __provides_exclude_from ^%{_libdir}/openbot/.*$
+%global __requires_exclude_from ^%{_libdir}/openbot/.*$
+
+ExclusiveArch:  x86_64 aarch64
+
+Name:           openbot-bin
+Version:        0.81.2
+Release:        1%{?dist}
+Summary:        Local-first desktop workspace for persistent AI teammates (Electron)
+
+License:        PolyForm-Noncommercial-1.0.0
+URL:            https://github.com/nightly-labs/openbot
+Source0:        https://github.com/nightly-labs/openbot/releases/download/v%{version}/OpenBot-%{version}-x86_64.AppImage
+Source1:        https://github.com/nightly-labs/openbot/releases/download/v%{version}/OpenBot-%{version}-arm64.AppImage
+Source2:        https://raw.githubusercontent.com/nightly-labs/openbot/v%{version}/LICENSE
+
+BuildRequires:  desktop-file-utils
+
+Requires:       gtk3
+Requires:       nss
+Requires:       libsecret
+Requires:       alsa-lib
+Requires:       libXScrnSaver
+Requires:       hicolor-icon-theme
+
+%description
+OpenBot is a local-first desktop workspace for persistent AI teammates: each
+agent gets its own workspace and conversation, backed by local Codex App
+Server, Claude Code, Grok, OpenCode, Gemini, Cursor, Cline, Kimi, Devin,
+Copilot, Mistral or Hermes sessions, with queues, file transfers, an embedded
+browser and agent-to-agent messaging in one desktop app.
+
+This package ships the upstream Electron bundle (AppImage payload) as-is;
+agent CLIs are downloaded by the app at first use or installed separately.
+
+%prep
+%setup -T -q -c
+# the AppImage runtime self-extracts (static-pie, no fuse, headless-safe)
+%ifarch x86_64
+appimage=%{SOURCE0}
+%else
+appimage=%{SOURCE1}
+%endif
+chmod +x "$appimage"
+"$appimage" --appimage-extract
+
+%build
+
+%install
+appdir=%{buildroot}%{_libdir}/openbot
+install -d "$appdir"
+cp -a squashfs-root/. "$appdir"/
+# electron-updater would try to write into the read-only payload
+rm -f "$appdir"/resources/app-update.yml
+
+# Desktop Exec points at the AppImage AppRun; rewrite to our wrapper and drop
+# AppImage-specific metadata
+sed -i -e 's|^Exec=.*|Exec=openbot %U|' -e '/^X-AppImage-Version=/d' \
+    squashfs-root/openbot.desktop
+install -Dpm644 squashfs-root/openbot.desktop \
+    %{buildroot}%{_datadir}/applications/openbot.desktop
+
+install -Dpm644 squashfs-root/usr/share/icons/hicolor/1600x1600/apps/openbot.png \
+    %{buildroot}%{_datadir}/icons/hicolor/1600x1600/apps/openbot.png
+
+install -d %{buildroot}%{_bindir}
+cat > %{buildroot}%{_bindir}/openbot <<'EOF'
+#!/bin/sh
+# AppRun resolves APPDIR from its own location; preset it, this wrapper is
+# not inside the payload
+APPDIR=%{_libdir}/openbot exec %{_libdir}/openbot/AppRun "$@"
+EOF
+chmod 755 %{buildroot}%{_bindir}/openbot
+
+install -pm644 %{SOURCE2} LICENSE
+cp -a squashfs-root/LICENSE.electron.txt squashfs-root/LICENSES.chromium.html .
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/openbot.desktop
+
+%files
+%license LICENSE LICENSE.electron.txt LICENSES.chromium.html
+%{_bindir}/openbot
+%{_libdir}/openbot/
+%{_datadir}/applications/openbot.desktop
+%{_datadir}/icons/hicolor/1600x1600/apps/openbot.png
+
+%changelog
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.81.2-1
+- Initial package
