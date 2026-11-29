@@ -9,10 +9,11 @@
 
 ExclusiveArch:  x86_64
 
-Name:           winboat
+Name:           winboat-bin
 Version:        0.9.2
 Release:        1%{?dist}
 Summary:        Run Windows apps on Linux with seamless integration (Electron)
+Obsoletes:      winboat
 
 License:        MIT AND BSD-2-Clause AND BSD-3-Clause AND LGPL-2.1-or-later AND Apache-2.0 AND Zlib
 URL:            https://github.com/winboat-org/winboat
@@ -76,6 +77,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/scalable/apps/*.svg
 
+
 %changelog
-* Mon Nov 02 2026 Caio Bruno <cbrunofb@gmail.com> - 0.9.2-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.9.2-1
+- Renamed from winboat (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

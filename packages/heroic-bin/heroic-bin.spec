@@ -9,10 +9,11 @@
 
 ExclusiveArch:  x86_64 aarch64
 
-Name:           heroic
+Name:           heroic-bin
 Version:        2.22.4
 Release:        1%{?dist}
 Summary:        Open source game launcher for GOG, Epic Games and Amazon Games
+Obsoletes:      heroic
 
 License:        GPL-3.0-only
 URL:            https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher
@@ -81,6 +82,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/applications/heroic.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 
+
 %changelog
-* Sat Oct 17 2026 Caio Bruno <cbrunofb@gmail.com> - 2.22.4-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 2.22.4-1
+- Renamed from heroic (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

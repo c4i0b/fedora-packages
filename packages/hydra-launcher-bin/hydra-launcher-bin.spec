@@ -11,10 +11,11 @@
 
 ExclusiveArch:  x86_64
 
-Name:           hydra-launcher
+Name:           hydra-launcher-bin
 Version:        4.4.1
 Release:        1%{?dist}
 Summary:        Game launcher with a self-hosted torrent library source
+Obsoletes:      hydra-launcher
 
 License:        MIT AND GPL-3.0-only
 URL:            https://github.com/hydralauncher/hydra
@@ -106,12 +107,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/applications/hydralauncher.desktop
 %{_datadir}/icons/hicolor/*/apps/hydralauncher.png
 
+
 %changelog
-* Fri Nov 13 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.4.1-1
-- Update to 4.4.1
-
-* Thu Nov 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.4.0-1
-- Update to 4.4.0
-
-* Fri Oct 30 2026 Caio Bruno <cbrunofb@gmail.com> - 4.3.0-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 4.4.1-1
+- Renamed from hydra-launcher (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

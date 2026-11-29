@@ -9,10 +9,11 @@
 
 ExclusiveArch:  x86_64 aarch64
 
-Name:           opencode-desktop
+Name:           opencode-desktop-bin
 Version:        1.19.6
 Release:        1%{?dist}
 Summary:        Desktop app for OpenCode, the open source AI coding agent (Electron)
+Obsoletes:      opencode-desktop
 
 License:        MIT
 URL:            https://opencode.ai
@@ -86,15 +87,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/ai.opencode.desktop.png
 %{_datadir}/metainfo/ai.opencode.desktop.metainfo.xml
 
+
 %changelog
-* Tue Nov 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.19.6-1
-- Update to 1.19.6
-
-* Wed Oct 28 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.19.5-1
-- Update to 1.19.5
-
-* Thu Oct 22 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.19.4-1
-- Update to 1.19.4
-
-* Sat Oct 17 2026 Caio Bruno <cbrunofb@gmail.com> - 1.19.3-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 1.19.6-1
+- Renamed from opencode-desktop (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

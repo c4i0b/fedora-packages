@@ -10,10 +10,11 @@
 # Bundled Compose Multiplatform/Skiko runtime IS the product (-bin policy)
 ExclusiveArch:  x86_64 aarch64
 
-Name:           spotube
+Name:           spotube-bin
 Version:        6.0.0
 Release:        3%{?dist}
 Summary:        Spotify-compatible client that streams from YouTube Music
+Obsoletes:      spotube
 
 License:        AGPL-3.0-only
 URL:            https://github.com/team-spotube/Spotube
@@ -110,15 +111,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/applications/spotube.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 
+
 %changelog
-* Fri Nov 20 2026 Caio Bruno <cbrunofb@gmail.com> - 6.0.0-3
-- Require vlc-plugins-base (native opus/faad codecs + ALSA out) directly;
-  demote vlc-plugin-ffmpeg to Recommends (fallback only)
-
-* Fri Nov 20 2026 Caio Bruno <cbrunofb@gmail.com> - 6.0.0-2
-- Require harfbuzz (direct NEEDED of libskiko, not pulled by freetype)
-- Recommend libappindicator-gtk3 for the tray icon (mirrors upstream .deb)
-- Fix runtime description: Kotlin Compose Multiplatform, not Flutter
-
-* Thu Nov 19 2026 Caio Bruno <cbrunofb@gmail.com> - 6.0.0-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 6.0.0-3
+- Renamed from spotube (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

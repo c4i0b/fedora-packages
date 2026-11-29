@@ -7,10 +7,11 @@
 
 ExclusiveArch:  x86_64
 
-Name:           ventoy
+Name:           ventoy-bin
 Version:        1.1.18
 Release:        1%{?dist}
 Summary:        A new bootable USB solution
+Obsoletes:      ventoy
 
 License:        GPL-3.0-or-later
 URL:            https://www.ventoy.net
@@ -92,6 +93,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/ventoy.desktop
 %{_datadir}/applications/ventoy.desktop
 %{_datadir}/icons/hicolor/512x512/apps/ventoy.png
 
+
 %changelog
-* Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 1.1.18-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 1.1.18-1
+- Renamed from ventoy (upstream binary bundle as-is; bundled runtime is the product, -bin policy)

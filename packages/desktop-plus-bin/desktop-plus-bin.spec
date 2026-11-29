@@ -9,10 +9,11 @@
 
 ExclusiveArch:  x86_64 aarch64
 
-Name:           desktop-plus
+Name:           desktop-plus-bin
 Version:        3.7.1.0
 Release:        1%{?dist}
 Summary:        A GitHub Desktop fork with advanced functionality and improvements
+Obsoletes:      desktop-plus
 
 License:        MIT
 URL:            https://desktop-plus.org
@@ -77,27 +78,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 %{_metainfodir}/org.desktop-plus.DesktopPlus.metainfo.xml
 
+
 %changelog
-* Fri Nov 27 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.7.1.0-1
-- Update to 3.7.1.0
-
-* Sun Nov 15 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.12.0-1
-- Update to 3.6.12.0
-
-* Sun Nov 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.11.0-1
-- Update to 3.6.11.0
-
-* Sat Oct 31 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.10.0-1
-- Update to 3.6.10.0
-
-* Sun Oct 25 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.8.1-1
-- Update to 3.6.8.1
-
-* Tue Oct 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.8.0-1
-- Update to 3.6.8.0
-
-* Sat Oct 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.6.7.2-1
-- Update to 3.6.7.2
-
-* Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 3.6.7.1-1
-- Initial package
+* Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 3.7.1.0-1
+- Renamed from desktop-plus (upstream binary bundle as-is; bundled runtime is the product, -bin policy)
