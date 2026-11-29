@@ -1,5 +1,5 @@
 Name:           cadcraft
-Version:        0.20.1
+Version:        0.21.0
 Release:        1%{?dist}
 Summary:        2D/3D CAD and drafting application with DXF and DWG support
 
@@ -79,6 +79,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Sun Nov 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.21.0-1
+- Update to 0.21.0
+
 * Thu Nov 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.20.1-1
 - Update to 0.20.1
 
