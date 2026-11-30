@@ -5,7 +5,7 @@
 %global _missing_build_ids_terminate_build 0
 
 Name:           rea-agents
-Version:        6.10.1
+Version:        7.0.0
 Release:        1%{?dist}
 Summary:        Reverse-engineering CLI and MCP server for AI agents
 
@@ -90,6 +90,9 @@ fi
 %{_prefix}/lib/node_modules/%{name}/
 
 %changelog
+* Mon Nov 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 7.0.0-1
+- Update to 7.0.0
+
 * Fri Nov 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 6.10.1-1
 - Update to 6.10.1
 
