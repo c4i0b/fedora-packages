@@ -12,7 +12,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           openbot-bin
-Version:        0.81.2
+Version:        0.81.3
 Release:        1%{?dist}
 Summary:        Local-first desktop workspace for persistent AI teammates (Electron)
 
@@ -94,5 +94,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openbot.desktop
 %{_datadir}/icons/hicolor/1600x1600/apps/openbot.png
 
 %changelog
+* Mon Nov 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.81.3-1
+- Update to 0.81.3
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.81.2-1
 - Initial package
