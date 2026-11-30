@@ -19,6 +19,13 @@ BuildRequires:  desktop-file-utils
 # Bin-only crate: do not install sources into the cargo registry
 %global cargo_install_lib false
 
+# craft trees (wgpu/egui/rten closure) can outgrow COPR's 5 h timeout on
+# slow workers at single-unit codegen with full debug info (pdfcraft build
+# 11409393): parallelize codegen and skip DWARF (no debug package is
+# shipped anyway)
+%global rustflags_codegen_units 16
+%global rustflags_debuginfo 0
+
 # aws-lc-sys (via rustls) rejects RPM's -O2 (docs/packaging/rust.md)
 %global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')
 

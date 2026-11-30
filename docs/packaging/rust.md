@@ -71,13 +71,17 @@
   in %build and `install -Dm755 target/release/<crate>` in %install (the
   prep macro symlinks target/release to the rpm profile); `%cargo_install`
   from a member dir demands a local Cargo.lock and dies offline.
-- Heavy Rust trees that outgrow COPR's 5 h timeout: set
+- Heavy Rust trees and COPR's hard 5 h timeout: worker speed varies wildly
+  (pdfcraft's F45 build 11409393 died mid-compile at exactly 18000 s while
+  vectorcraft, same tree family with the knobs, built the same chroot in
+  ~1 h 10 m), so workspace-member GUI builds (the craft shape: `-p`
+  member + winit/wgpu dlopen Requires) MUST carry
   `%global rustflags_codegen_units 16` + `%global rustflags_debuginfo 0`
-  (see solidcraft/vectorcraft) instead of waiting out a second timeout.
-  The cargo profile settings live in the config %cargo_prep writes:
-  env `CARGO_PROFILE_RPM_*` outranks it, plain RUSTFLAGS does not (mise
-  history, 6817333) — the %globals are the idiom because %cargo_prep
-  expands them straight into [profile.rpm].
+  — tools/test.sh fails the build without them, and templates/rust.spec.tpl
+  scaffolds new specs with them on. The cargo profile settings live in the
+  config %cargo_prep writes: env `CARGO_PROFILE_RPM_*` outranks it, plain
+  RUSTFLAGS does not (mise history, 6817333) — the %globals are the idiom
+  because %cargo_prep expands them straight into [profile.rpm].
 - Craft-style app ids churn across releases (ai.storyteller.* renames):
   never hardcode the app id in %files or the .desktop — glob the desktop
   file and icons instead (see solidcraft).

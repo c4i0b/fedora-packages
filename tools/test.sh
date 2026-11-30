@@ -69,6 +69,21 @@ while IFS= read -r spec; do
   fail=1
 done < <(grep -lE '^%cargo_prep -v vendor([[:space:]]|$)' "$root"/packages/*/*.spec)
 
+# Workspace-member GUI builds (the craft shape: -p member + winit/wgpu
+# dlopen Requires) cannot fit COPR's hard 5 h cap on slow workers at
+# single-unit codegen with full DWARF (pdfcraft F45 11409393 died at
+# exactly 18000 s; vectorcraft with the knobs built the same chroot in
+# ~1 h 10 m): the rustflags knobs are mandatory, and
+# templates/rust.spec.tpl scaffolds them on by default
+while IFS= read -r spec; do
+  if ! grep -q '^%global rustflags_codegen_units 16' "$spec" \
+     || ! grep -q '^%global rustflags_debuginfo 0' "$spec"; then
+    echo "FAIL: $spec builds a heavy GUI member tree without the rustflags codegen-units/debuginfo knobs (docs/packaging/rust.md)" >&2
+    fail=1
+  fi
+done < <(grep -lE '%\{__cargo\} build.* -p ' "$root"/packages/*/*.spec \
+          | xargs -r grep -lE '^Requires:.*libX11' || true)
+
 # Bundled .rpm payloads must be unpacked with rpm2archive: libarchive
 # (bsdtar) cannot parse RPMv4 containers and old (EL10) cpio misreads
 # payload sizes (broke pear-desktop 3.12.1 and desktop-plus before it)

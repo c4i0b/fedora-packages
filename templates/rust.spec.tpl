@@ -19,10 +19,11 @@ BuildRequires:  cargo-rpm-macros
 # bundled jitterentropy errors on RPM's -O2 (see docs/packaging/rust.md)
 #%global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')
 
-# Uncomment when the tree outgrows COPR's 5 h timeout (see
-# docs/packaging/rust.md)
-#%global rustflags_codegen_units 16
-#%global rustflags_debuginfo 0
+# COPR kills builds at 5 h and worker speed varies: parallel codegen and
+# no DWARF (no debug package is shipped anyway) keep unknown trees inside
+# the cap on slow workers (docs/packaging/rust.md)
+%global rustflags_codegen_units 16
+%global rustflags_debuginfo 0
 
 %description
 __SUMMARY__
