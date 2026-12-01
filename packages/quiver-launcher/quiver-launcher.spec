@@ -1,5 +1,5 @@
 Name:           quiver-launcher
-Version:        3.5.1
+Version:        4.0.0
 Release:        1%{?dist}
 Summary:        Launcher for downloading and playing static recompilation ports of classic games
 
@@ -113,5 +113,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_iconsdir}/hicolor/256x256/apps/*.png
 
 %changelog
+* Tue Dec 01 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.0.0-1
+- Update to 4.0.0
+
 * Fri Oct 30 2026 Caio Bruno <cbrunofb@gmail.com> - 3.5.1-1
 - Initial package
