@@ -84,3 +84,14 @@
   frontend — blank window, "Could not connect to localhost". `cargo tauri
   build` passes the feature implicitly; a spec must add
   `--features tauri/custom-protocol` itself.
+- The pnpm-workspace Tauri shape (quiver-launcher): `pnpm install` at the
+  workspace root through npx, build the app member's frontend before cargo,
+  and substitute the upstream flatpak metainfo placeholders (version and
+  release date) in install. pnpm 10 blocks postinstall scripts by default — a no-op here,
+  upstream CI runs the same way. The v4 updater classifies distro installs
+  as `Elsewhere` and never self-replaces: no update-guard wrapper needed
+  (v3's dotnet package needed one for its in-app updater). The crate can sit
+  nested (apps/launcher/src-tauri): vendor-sources.py finds the manifest+
+  lock pair, but build from the spec root via `--manifest-path` so the
+  config the prep macro writes and its target/release symlink are picked
+  up.
