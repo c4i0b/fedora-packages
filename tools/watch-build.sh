@@ -33,7 +33,11 @@ for b in items:
     state = b['state']
     if pkg and name != pkg:
         continue
-    if state in ('pending', 'starting', 'running'):
+    # state machine: pending -> starting -> running (srpm) -> importing
+    # (srpm handed to the chroots) -> running -> succeeded/failed; a build
+    # in the importing state is still in flight (a big vendor.tar.zst can
+    # keep it there for a whole poll cycle or more)
+    if state in ('pending', 'starting', 'running', 'importing'):
         if name not in newest or b['id'] > newest[name]:
             newest[name] = b['id']
 inflight = [(bid, name) for name, bid in newest.items()]
