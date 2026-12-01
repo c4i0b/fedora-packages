@@ -16,6 +16,7 @@ import tarfile
 import tempfile
 import time
 import tomllib
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -67,7 +68,7 @@ def http_get(url, tries=4, timeout=600):
             log(f"GET {url} failed ({e}); attempt {attempt}/{tries}")
             if attempt < tries:
                 time.sleep(10 * attempt)
-    raise last
+    raise last if last is not None else RuntimeError(f"GET {url} failed")
 
 
 # ---- archives ----------------------------------------------------------------
@@ -219,7 +220,8 @@ def fetch_submodules(tree, source0_url):
         repo = repo[:-len(".git")] if repo.endswith(".git") else repo
         # the pin lives in the superproject: ask ITS api about the path
         api = (f"https://api.github.com/repos/{super_repo}/contents/"
-               f"{urllib.request.quote(path)}?ref={urllib.request.quote(tag)}")
+               f"{urllib.parse.quote(path)}?ref={urllib.parse.quote(tag)}")
+        sha = ""
         try:
             sha = json.loads(http_get(api)).get("sha", "")
         except Exception as e:  # noqa: BLE001
@@ -289,6 +291,7 @@ def _git_shallow_fetch(repo, commit, dest):
 
 
 def _fetch_zig_url(url, dest):
+    data = b""
     for attempt in range(1, 6):
         log(f"fetching {url}, attempt {attempt}")
         try:
@@ -1094,6 +1097,25 @@ def vendor_go(spec):
     return matches[0].name if matches else ""
 
 
+def cargo_root(d):
+    """The crate/workspace root under an extracted tree: the tree root
+    itself, a direct child (openai/codex keeps the workspace in codex-rs/),
+    or the shallowest nested manifest+lock pair (tgeorgiadis/quiver-launcher
+    4: apps/launcher/src-tauri). Falls back to the root so cargo vendor
+    fails loudly on manifest-less trees."""
+    if (d / "Cargo.toml").is_file():
+        return d
+    for sub in sorted(d.iterdir()):
+        if (sub / "Cargo.toml").is_file() and (sub / "Cargo.lock").is_file():
+            return sub
+    pairs = sorted(
+        (p.parent for p in d.rglob("Cargo.toml")
+         if (p.parent / "Cargo.lock").is_file()),
+        key=lambda p: (len(p.parts), str(p)),
+    )
+    return pairs[0] if pairs else d
+
+
 def vendor_cargo(spec, spec_text):
     if shutil.which("cargo") is None:
         dnf_install(["cargo", "rust-packaging"])
@@ -1109,15 +1131,9 @@ def vendor_cargo(spec, spec_text):
     # ghostty-sys); the spec opts in via a zig-pkg.tar Source
     if ZIGSRC.search(spec_text):
         fetch_zig_closure(d, spec, spec_text)
-    # the workspace may live in a subdirectory (openai/codex keeps it in
-    # codex-rs/)
-    ws = d
-    if not (ws / "Cargo.toml").is_file():
-        for sub in sorted(ws.iterdir()):
-            if (sub / "Cargo.toml").is_file() and (sub / "Cargo.lock").is_file():
-                ws = sub
-                break
-    ws = ws.resolve()
+    # the workspace may live in a subdirectory or nested deeper (see
+    # cargo_root)
+    ws = cargo_root(d).resolve()
     for upd in CARGO_UPDATE.findall(spec_text):
         subprocess.run(["cargo", "update"] + upd.split(), cwd=ws, check=True)
         changed = True

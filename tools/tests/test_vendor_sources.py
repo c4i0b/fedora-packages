@@ -14,6 +14,7 @@ from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
     "vendor_sources", Path(__file__).resolve().parents[1] / "vendor-sources.py")
+assert _spec is not None and _spec.loader is not None
 vs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(vs)
 
@@ -61,6 +62,52 @@ class CrateMemberDir(unittest.TestCase):
                    "[dependencies]\ncraft-audio = { path = \"../craft-audio\" }\n")
         self.assertEqual(vs.crate_member_dir(self.root, "craft-audio"),
                          self.root)
+
+
+class CargoRoot(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def write(self, rel, text=""):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+        return p
+
+    def test_root_manifest_wins(self):
+        self.write("Cargo.toml")
+        self.write("apps/launcher/src-tauri/Cargo.toml")
+        self.write("apps/launcher/src-tauri/Cargo.lock")
+        self.assertEqual(vs.cargo_root(self.root), self.root)
+
+    def test_direct_child_before_nested(self):
+        # openai/codex shape: workspace in a top-level subdir
+        self.write("codex-rs/Cargo.toml")
+        self.write("codex-rs/Cargo.lock")
+        self.write("apps/launcher/src-tauri/Cargo.toml")
+        self.write("apps/launcher/src-tauri/Cargo.lock")
+        self.assertEqual(vs.cargo_root(self.root), self.root / "codex-rs")
+
+    def test_nested_manifest_lock_pair(self):
+        # tgeorgiadis/quiver-launcher 4 shape: crate in apps/launcher/src-tauri
+        self.write("apps/launcher/src-tauri/Cargo.toml")
+        self.write("apps/launcher/src-tauri/Cargo.lock")
+        self.assertEqual(vs.cargo_root(self.root),
+                         self.root / "apps" / "launcher" / "src-tauri")
+
+    def test_lockless_manifest_is_ignored(self):
+        # a nested manifest without a lock beside it is not a vendorable root
+        self.write("apps/launcher/src-tauri/Cargo.toml")
+        self.write("crates/deep/Cargo.toml")
+        self.write("crates/deep/Cargo.lock")
+        self.assertEqual(vs.cargo_root(self.root), self.root / "crates" / "deep")
+
+    def test_manifestless_tree_falls_back_to_root(self):
+        # cargo vendor then fails loudly at the root
+        self.write("README.md", "nothing here")
+        self.assertEqual(vs.cargo_root(self.root), self.root)
 
 
 class SetPatchEntries(unittest.TestCase):
