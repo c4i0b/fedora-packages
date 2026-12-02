@@ -77,13 +77,17 @@ digests CI log telemetry (rate summaries) from recent runs.
   class, not just the instance.
 - When fixing a failed build, do not bump Release/changelog if that build
   never completed (a failed build never delivered the version).
-- When a package becomes Fedora-only (build dep missing in EPEL, e.g.
-  webkit2gtk4.1): the spec comment is not enough — restrict the COPR
-  package itself with `edit-package-scm --chroot-denylist 'epel-*'` (same
-  flags as `just add-package`) and delete any stale failed EPEL build
+- When a package cannot build on a chroot the project ships (build dep
+  missing in EPEL): the spec comment is not enough — restrict the COPR
+  package with `edit-package-scm --chroot-denylist 'epel-*'` (same flags
+  as `just add-package`) and delete any stale failed build of that chroot
   (`delete-build`), else the monitor keeps a red row from the old spec
   forever (red: quiver-launcher 4.0.0, epel pinned to the failed
-  pre-rewrite .NET build while all Fedora chroots were green).
+  pre-rewrite .NET build while all Fedora chroots were green). When EPEL
+  later gains the dependency, clear the denylist (pass an empty
+  `--chroot-denylist ''`), drop the spec comment and rebuild — that is
+  how quiver-launcher and limusic returned to epel once webkit2gtk4.1
+  landed there.
 - `just setup` (create/update the COPR project) includes the latest EPEL
   chroot; there is no auto-branching there — re-run it after a major EPEL
   release, then poke builds once (adding a chroot rebuilds nothing).

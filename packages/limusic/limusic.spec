@@ -11,7 +11,6 @@ Source1:        vendor.tar.zst
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc-c++
 BuildRequires:  desktop-file-utils
-# Fedora only: webkit2gtk4.1 is not in EPEL (COPR chroots restricted to Fedora)
 BuildRequires:  pkgconfig(webkit2gtk-4.1)
 BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(mpv)

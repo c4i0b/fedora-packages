@@ -14,7 +14,6 @@ Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
 
 # 4.0.0 rewrote the app from Avalonia/.NET to Tauri 2 (Rust + pnpm/React).
-# Fedora only: webkit2gtk4.1 is not in EPEL (COPR chroots restricted to Fedora)
 BuildRequires:  cargo-rpm-macros
 # SDL3 (sdl3-sys build-from-source-static) builds through cmake; unrar is C++
 BuildRequires:  cmake
