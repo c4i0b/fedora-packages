@@ -1,14 +1,26 @@
 name: badges
 
 on:
-  # ~1h20 after each autoupdate slot (23 x 1-21/4), matching opensuse-packages;
-  # in-flight ones show yellow with the last published version
+  # Every 2h at :41, landing ~1h18 after each autoupdate slot (23 1,9,17),
+  # when most COPR builds have finished; in-flight ones show yellow with the
+  # last published version. Dense cadence because GitHub drops and delays
+  # scheduled runs (observed ~2 of 3 slots firing, hours late; red:
+  # opensuse-packages 2026-12-01 — a transient yellow/grey snapshot lingered
+  # 14h because the 11:41/19:41 slots never ran). No-change runs cost ~20s
+  # and do not push.
   schedule:
-    - cron: "41 3,11,19 * * *"
+    - cron: "41 */2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# twelve scheduled attempts a day, but only state changes push to main;
+# serialize instead of racing (the push-retry absorbs races today, but
+# serializing is cheaper than retrying) — parity with opensuse-packages
+concurrency:
+  group: badges
+  cancel-in-progress: true
 
 jobs:
   badges:
@@ -23,8 +35,12 @@ jobs:
       - run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
           git add badges README.md
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -qm "chore(badges): refresh [skip ci]"
-          git push origin main || (sleep 15; git pull --rebase -X theirs origin main && git push origin main)
+          git push origin main || (
+            sleep 15
+            git pull --rebase -X theirs origin main && git push origin main
+          )

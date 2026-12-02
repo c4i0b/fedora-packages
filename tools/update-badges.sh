@@ -132,8 +132,14 @@ os.makedirs(f"{root}/badges", exist_ok=True)
 # in the worktree): what moved is the interesting signal, current state alone
 # is already public in the README
 changes = []
+# any content move (transition, new badge, prune) is a state change too: the
+# Updated stamp must move with color/version flips, not only the failures
+# table (red: opensuse-packages 2026-12-01 — colors flipped yellow-to-blue
+# at 23:11 while the stamp stayed at 09:05 because only the table compared)
+content_moved = False
 
 def badge(fname, lbl, message, color):
+    global content_moved
     p = f"{root}/badges/{fname}.json"
     old = None
     if os.path.exists(p):
@@ -142,8 +148,10 @@ def badge(fname, lbl, message, color):
             old = (d.get("message"), d.get("color"))
         except ValueError:
             pass
-    if old is not None and old != (message, color):
-        changes.append((fname, old, (message, color)))
+    if old != (message, color):
+        content_moved = True
+        if old is not None:
+            changes.append((fname, old, (message, color)))
     with open(p, "w") as f:
         json.dump({"schemaVersion": 1, "label": lbl,
                    "message": message, "color": color}, f)
@@ -172,6 +180,7 @@ d = f"{root}/badges"
 for f in os.listdir(d):
     if f.endswith(".json") and f[:-len(".json")] not in expected:
         os.remove(os.path.join(d, f))
+        content_moved = True
         print(f"pruned stale badge: {f}")
 
 # ---- per-package version badges (any succeeded chroot wins) ----------------
@@ -328,7 +337,9 @@ if begin not in readme or end not in readme:
 head, rest = readme.split(begin, 1)
 _, tail = rest.split(end, 1)
 # the "updated" note is a last-STATE-CHANGE timestamp: only rewrite the block
-# when the status itself changed, so refreshes with no change do not commit
+# when the status itself changed — the failures table OR any badge content
+# (color/version flip, new badge, prune) — so refreshes with no change do not
+# commit
 current = rest.split(end, 1)[0]
 def essence(t):
     # drop the whole markdown timestamp line; a bare text sub would leave
@@ -338,7 +349,7 @@ def essence(t):
     return "\n".join(l for l in t.split("\n") if l.strip()).strip()
 # unchanged status keeps its existing timestamp; the chroot/package blocks are
 # still rebuilt, so a plain file diff decides whether anything gets written
-if essence(current) == essence(body):
+if essence(current) == essence(body) and not content_moved:
     print("build-status unchanged; keeping the existing timestamp")
     readme = f"{head}{begin}\n{current.lstrip()}{end}{tail}"
 else:
