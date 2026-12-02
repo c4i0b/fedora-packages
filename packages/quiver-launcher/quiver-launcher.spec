@@ -70,13 +70,18 @@ npx --yes --package=pnpm@10 pnpm --filter @quiver/launcher run build
 # dev mode and loads the vite devUrl instead of the bundled frontend; tauri's
 # CLI passes the feature implicitly (see docs/packaging/npm.md). Built from
 # the spec root so the cargo config the prep macro wrote (vendored sources,
-# rpm profile, the target/release symlink) is picked up.
+# rpm profile) is picked up from the top-level .cargo dir.
 %{__cargo} build %{?_smp_mflags} -Z avoid-dev-deps --profile rpm \
     --manifest-path apps/launcher/src-tauri/Cargo.toml \
     --bins --features tauri/custom-protocol
 
 %install
-install -Dm755 target/release/quiver-launcher %{buildroot}%{_bindir}/%{name}
+# cargo anchors target/ at the manifest's package root (apps/launcher/
+# src-tauri), not the invocation directory, so the prep macro's top-level
+# target/release symlink does not apply here: profile artifacts land at
+# <crate>/target/rpm/
+install -Dm755 apps/launcher/src-tauri/target/rpm/quiver-launcher \
+    %{buildroot}%{_bindir}/%{name}
 
 # upstream flatpak assets: desktop file as-is; metainfo carries the
 # @VERSION@/@DATE@ placeholders release.yml substitutes

@@ -92,6 +92,7 @@
   as `Elsewhere` and never self-replaces: no update-guard wrapper needed
   (v3's dotnet package needed one for its in-app updater). The crate can sit
   nested (apps/launcher/src-tauri): vendor-sources.py finds the manifest+
-  lock pair, but build from the spec root via `--manifest-path` so the
-  config the prep macro writes and its target/release symlink are picked
-  up.
+  lock pair, and building from the spec root via `--manifest-path` picks up
+  the top-level .cargo config — but cargo anchors target/ at the manifest's
+  package root, so the artifact lands at <crate>/target/rpm/ and the prep
+  macro's top-level target/release symlink does not apply.
