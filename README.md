@@ -203,8 +203,8 @@ sudo dnf install <package>
   o  COPR BUILDS ........... server-side: SRPM + chroots
   |
   o  BADGES ................ README + badges/*.json; reads
-  |                         api_3/monitor + repodata, 2h after
-  |                         each autoupdate slot
+  |                         api_3/monitor + repodata; own cadence
+  |                         + after each wave (badges.yml)
   |                         blue ok - v->v building - red failed
   |
  (end of the pipeline)

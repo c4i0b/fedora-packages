@@ -1,11 +1,10 @@
 # Automatic updates
 
 Schedule slots are sized from measured bump yield per slot (90 days of
-run history, catch-up runs excluded), not even spacing — method and
-rationale: agent-skills `gh-actions-conventions` rule 14
-(~/Projects/agent-skills/skills/foundations/gh-actions-conventions/SKILL.md).
-The same slots apply repo-family-wide (opensuse-packages); badges run 2 h
-behind each autoupdate slot.
+run history, catch-up runs excluded), not even spacing; the same slots
+apply repo-family-wide (opensuse-packages). Badges refresh on their own
+cadence, read it in `.github/workflows/badges.yml` (scheduled runs plus
+event-driven refresh when autoupdate/auto-merge/validate complete).
 
 - `packages/<name>/upstream` selects the tracker: `owner/repo` → GitHub
   Releases latest (leading `v` stripped), `tags:owner/repo` → latest git tag

@@ -1,6 +1,6 @@
 # Development environment
 
-The host provides only `just` + `podman` (same model as the finance repo):
+The host provides only `just` + `podman`:
 every recipe transparently prefixes `podman compose run --rm tooling`, an
 **ephemeral** container (Fedora Rawhide) defined by `Containerfile` +
 `compose.yml`. No state survives a run; anything the environment needs must
