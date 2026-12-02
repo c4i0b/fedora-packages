@@ -86,7 +86,7 @@ def get(url, tries=5):
 
 def fetch_mon():
     return json.loads(get(
-        f"https://copr.federainfracloud.org/api_3/monitor"
+        f"https://copr.fedorainfracloud.org/api_3/monitor"
         f"?ownername={owner}&projectname={project}"
     ))["packages"]
 
