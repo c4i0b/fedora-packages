@@ -1,5 +1,5 @@
 Name:           netscanner
-Version:        0.6.43
+Version:        0.7.4
 Release:        1%{?dist}
 Summary:        Terminal network scanner and diagnostic tool with modern TUI
 
@@ -44,5 +44,8 @@ HOME=/tmp %{buildroot}%{_bindir}/netscanner --version
 %{_mandir}/man1/netscanner.1*
 
 %changelog
+* Wed Dec 02 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.7.4-1
+- Update to 0.7.4
+
 * Mon Oct 19 2026 Caio Bruno <cbrunofb@gmail.com> - 0.6.43-1
 - Initial package
