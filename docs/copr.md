@@ -44,6 +44,11 @@ digests CI log telemetry (rate summaries) from recent runs.
 
 - A push rebuilds a package **only if the commit touches files under its
   `packages/<name>/` directory**. Empty commits trigger nothing.
+- Renaming a package leaves the old COPR package row behind: badges keep
+  regenerating it (dead `packages/<old>/` link) while its stale RPMs keep
+  being served. Delete the row with
+  `copr-cli delete-package <project> --name <old>` — the new spec's
+  `Obsoletes` swaps installed users on upgrade — then `just badges`.
 - The webhook reacts to push events on **any ref** — a push of a side
   branch that touches packages builds them too. Deliverable pushes must
   touch `packages/` exactly once (that is why autoupdate keeps its bump
