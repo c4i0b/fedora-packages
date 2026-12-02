@@ -11,6 +11,14 @@ on:
   schedule:
     - cron: "41 */2 * * *"
   workflow_dispatch:
+  # event-driven refresh, immune to the scheduler drops above (red:
+  # 2026-12-02 — the whole day's slots never fired): autoupdate/auto-merge
+  # completions are the bump waves, and validate completes on every push
+  # (direct fixes included), so a wave always ends with a refresh; the
+  # settle phase rides the wave to completion before snapshotting
+  workflow_run:
+    workflows: [autoupdate, auto-merge, validate]
+    types: [completed]
 
 permissions:
   contents: write
@@ -24,12 +32,22 @@ concurrency:
 
 jobs:
   badges:
+    # workflow_run also fires on failed/skipped/cancelled runs; only a
+    # successful completion means the merge/push actually happened
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # settle budget (45) + refresh headroom; a wave that outlasts it leaves
+    # yellows for the next event or cron run to flip
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # `bash <script>` instead of direct exec: immune to a lost +x bit
       - run: bash tools/update-badges.sh
+        env:
+          BADGES_SETTLE_MINUTES: >-
+            ${{ github.event_name == 'workflow_run' && '45' || '0' }}
       # [skip ci] keeps the push from re-triggering validate; badge commits
       # never touch packages/, so the COPR webhook stays quiet too
       - run: |

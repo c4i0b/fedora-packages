@@ -84,9 +84,13 @@ def get(url, tries=5):
             print(f"WARNING: retry {attempt + 1}/{tries} for {short}")
             time.sleep(min(30, 3 * 2 ** attempt))
 
-mon = json.loads(get(
-    f"https://copr.fedorainfracloud.org/api_3/monitor?ownername={owner}&projectname={project}"
-))["packages"]
+def fetch_mon():
+    return json.loads(get(
+        f"https://copr.federainfracloud.org/api_3/monitor"
+        f"?ownername={owner}&projectname={project}"
+    ))["packages"]
+
+mon = fetch_mon()
 
 def iter_cells():
     for pkg in mon:
@@ -161,6 +165,32 @@ def badge(fname, lbl, message, color):
 # in flight — a subtraction would paint canceled builds yellow forever
 INFLIGHT_STATES = frozenset(
     ("waiting", "pending", "starting", "importing", "running"))
+
+# settle phase (env-gated; event-triggered runs only): GitHub's scheduler
+# drops scheduled runs for hours (red: 2026-12-02 — every slot missed while
+# autoupdate, on an untouched cron, still delivered), so build-wave events
+# are the reliable trigger — but they land right as the wave starts. Poll
+# until every cell is final (two consecutive quiet polls absorb the
+# push-to-schedule gap) so one run captures outcomes, not a mid-wave
+# yellow snapshot
+settle_min = int(os.environ.get("BADGES_SETTLE_MINUTES", "0"))
+if settle_min:
+    deadline = time.time() + settle_min * 60
+    quiet = 0
+    polls = 0
+    while time.time() < deadline:
+        live = sum(1 for pkg in mon for c in pkg["chroots"].values()
+                   if c["state"] in INFLIGHT_STATES)
+        polls += 1
+        print(f"settle poll {polls}: {live} in-flight cells", flush=True)
+        if live == 0:
+            quiet += 1
+            if quiet >= 2:
+                break
+        else:
+            quiet = 0
+        time.sleep(45)
+        mon = fetch_mon()
 
 for chroot, cell_list in sorted(chroots.items(), key=lambda kv: sort_key(kv[0])):
     ok = sum(c["state"] == "succeeded" for c in cell_list)
