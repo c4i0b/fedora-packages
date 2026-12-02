@@ -11,8 +11,8 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           spotube-bin
-Version:        6.0.0
-Release:        3%{?dist}
+Version:        6.1.0
+Release:        1%{?dist}
 Summary:        Spotify-compatible client that streams from YouTube Music
 Obsoletes:      spotube
 
@@ -113,5 +113,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
 
 %changelog
+* Wed Dec 02 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 6.1.0-1
+- Update to 6.1.0
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 6.0.0-3
 - Renamed from spotube (upstream binary bundle as-is; bundled runtime is the product, -bin policy)
