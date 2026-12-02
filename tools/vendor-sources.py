@@ -318,7 +318,11 @@ def _fetch_zig_url(url, dest):
 
 
 def _zig_ver(s):
-    n = [int(p) for p in s.split("-")[0].split(".")]
+    try:
+        n = [int(p) for p in s.split("-")[0].split(".")]
+    except ValueError:
+        die(f"unparseable zig version: {s}")
+        raise
     return (n + [0, 0, 0])[:3]
 
 
