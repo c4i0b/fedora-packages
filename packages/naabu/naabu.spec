@@ -1,5 +1,5 @@
 %global goipath         github.com/projectdiscovery/naabu/v2
-Version:        2.7.0
+Version:        2.8.0
 
 %gometa -L -f
 
@@ -52,5 +52,8 @@ HOME=/tmp %{gobuilddir}/bin/naabu -version
 %{_bindir}/naabu
 
 %changelog
+* Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.8.0-1
+- Update to 2.8.0
+
 * Fri Nov 13 2026 Caio Bruno <cbrunofb@gmail.com> - 2.7.0-1
 - Initial package
