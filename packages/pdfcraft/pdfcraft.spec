@@ -1,5 +1,5 @@
 Name:           pdfcraft
-Version:        0.23.1
+Version:        0.23.2
 Release:        1%{?dist}
 Summary:        PDF reader and editor with annotations, forms and signing
 
@@ -110,6 +110,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.23.2-1
+- Update to 0.23.2
+
 * Tue Dec 01 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.23.1-1
 - Update to 0.23.1
 
