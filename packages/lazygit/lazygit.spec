@@ -1,5 +1,5 @@
 %global goipath         github.com/jesseduffield/lazygit
-Version:        0.66.3
+Version:        0.67.0
 
 %gometa -L -f
 
@@ -66,6 +66,9 @@ install -Dpm644 lazygit.fish %{buildroot}%{fish_completions_dir}/lazygit.fish
 %{fish_completions_dir}/lazygit.fish
 
 %changelog
+* Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.67.0-1
+- Update to 0.67.0
+
 * Sun Nov 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.66.3-1
 - Update to 0.66.3
 
