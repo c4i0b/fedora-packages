@@ -3,6 +3,10 @@ Version:        1.13.0
 
 %gometa -L -f
 
+# the build-time downloaded Go toolchain is not annobin-instrumented: an empty
+# debugsource list aborts the build
+%global debug_package %{nil}
+
 %bcond_with check
 
 Name:           httpx
@@ -32,6 +36,8 @@ tar -xf %{S:1}
 
 %build
 %global gomodulesmode GO111MODULE=on
+# f43/f44 ship go 1.26 while go.mod requires 1.27; fetch the toolchain at build time (network is on)
+export GOTOOLCHAIN=auto
 %gobuild -o %{gobuilddir}/bin/httpx %{goipath}/cmd/httpx
 
 %install
