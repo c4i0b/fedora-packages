@@ -12,7 +12,7 @@
 ExclusiveArch:  x86_64
 
 Name:           hydra-launcher-bin
-Version:        4.4.2
+Version:        4.4.3
 Release:        1%{?dist}
 Summary:        Game launcher with a self-hosted torrent library source
 Obsoletes:      hydra-launcher
@@ -109,6 +109,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
 
 %changelog
+* Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.4.3-1
+- Update to 4.4.3
+
 * Mon Nov 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.4.2-1
 - Update to 4.4.2
 
