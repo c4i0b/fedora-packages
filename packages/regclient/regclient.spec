@@ -1,5 +1,5 @@
 %global goipath         github.com/regclient/regclient
-Version:        0.11.7
+Version:        0.12.0
 
 %gometa -L -f
 
@@ -53,5 +53,8 @@ install -m 0755 -vp %{gobuilddir}/bin/* %{buildroot}%{_bindir}/
 %{_bindir}/regbot
 
 %changelog
+* Fri Dec 04 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.12.0-1
+- Update to 0.12.0
+
 * Thu Oct 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.11.7-1
 - Initial package
