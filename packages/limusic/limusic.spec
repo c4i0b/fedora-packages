@@ -1,6 +1,6 @@
 Name:           limusic
-Version:        1.4.1
-Release:        2%{?dist}
+Version:        1.5.0
+Release:        1%{?dist}
 Summary:        Native desktop YouTube Music client (Rust + Tauri, no Electron)
 
 License:        GPL-3.0-or-later
@@ -101,6 +101,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Fri Dec 04 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.0-1
+- Update to 1.5.0
+
 * Fri Nov 20 2026 Caio Bruno <cbrunofb@gmail.com> - 1.4.1-2
 - Enable tauri/custom-protocol: plain cargo builds default to dev mode and
   load the vite devUrl instead of the bundled frontend
