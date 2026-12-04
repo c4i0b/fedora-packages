@@ -8,7 +8,7 @@
 ExclusiveArch:  x86_64
 
 Name:           ventoy-bin
-Version:        1.1.18
+Version:        1.1.19
 Release:        1%{?dist}
 Summary:        A new bootable USB solution
 Obsoletes:      ventoy
@@ -95,5 +95,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/ventoy.desktop
 
 
 %changelog
+* Fri Dec 04 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.1.19-1
+- Update to 1.1.19
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 1.1.18-1
 - Renamed from ventoy (upstream binary bundle as-is; bundled runtime is the product, -bin policy)
