@@ -190,6 +190,22 @@ check_package() {
     fail=1
   fi
 
+  # Bundled rpm payloads are laid out upstream: pinning a desktop or icon
+  # filename breaks %files on the next app-id rename (opencode-desktop 2.4.4
+  # lost ".desktop" in its icon name); glob them in %install and %files
+  if grep -qE '^[[:space:]]*rpm2archive ' "$spec"; then
+    local bad_pin
+    bad_pin="$(
+      grep -E '^[[:space:]]*[^#].*usr/share/(applications/[^*]+\.desktop|icons/.*/[^*]+\.(png|svg))' "$spec" || true
+      awk '/^%files/{f=1} /^%changelog/{f=0} f' "$spec" \
+        | grep -E '^%\{_datadir\}/(applications/[^*]+\.desktop|icons/.*/[^*]+\.(png|svg))' || true
+    )"
+    if [ -n "$bad_pin" ]; then
+      echo "FAIL: $name: bundled payload pins an upstream desktop/icon filename (glob it)"
+      fail=1
+    fi
+  fi
+
   # Upstream theme install.sh scripts end with gtk-update-icon-cache, which
   # is absent from the minimal buildroot (caches are rpm file triggers).
   if grep -qE '^\s*\./install\.sh' "$spec" && ! grep -q 'gtk-update-icon-cache/d' "$spec"; then

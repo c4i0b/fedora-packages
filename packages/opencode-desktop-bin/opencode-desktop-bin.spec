@@ -53,17 +53,27 @@ install -d "$appdir"
 cp -a opt/OpenCode/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
 
+# Upstream renamed the bundled executable in 2.4 (ai.opencode.desktop ->
+# ai.opencode); take it from the desktop entry so the next rename is free
+appbin="$(sed -n 's|^Exec=/opt/OpenCode/\([^ "]*\).*|\1|p' usr/share/applications/*.desktop | head -n1)"
+if [ -z "$appbin" ] || [ ! -x "opt/OpenCode/$appbin" ]; then
+  echo "cannot resolve the bundled executable from upstream desktop entries" >&2
+  exit 1
+fi
+
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/opencode-desktop <<EOF
 #!/bin/sh
-exec %{_libdir}/opencode-desktop/ai.opencode.desktop "\$@"
+exec %{_libdir}/opencode-desktop/$appbin "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/opencode-desktop
 
-# Upstream desktop Exec points into the bundle; rewrite to our wrapper
-sed -i 's|^Exec=.*|Exec=opencode-desktop %U|' usr/share/applications/ai.opencode.desktop.desktop
-install -Dpm644 usr/share/applications/ai.opencode.desktop.desktop \
-  %{buildroot}%{_datadir}/applications/ai.opencode.desktop.desktop
+# Upstream desktop Exec points into the bundle; rewrite to our wrapper and
+# keep upstream's file names (they follow the app id)
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=opencode-desktop %U|' "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
@@ -83,8 +93,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %license LICENSE LICENSE.electron.txt LICENSES.chromium.html
 %{_bindir}/opencode-desktop
 %{_libdir}/opencode-desktop/
-%{_datadir}/applications/ai.opencode.desktop.desktop
-%{_datadir}/icons/hicolor/*/apps/ai.opencode.desktop.png
+%{_datadir}/applications/*.desktop
+%{_datadir}/icons/hicolor/*/apps/*.png
 %{_datadir}/metainfo/ai.opencode.desktop.metainfo.xml
 
 

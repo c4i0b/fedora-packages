@@ -60,11 +60,13 @@ exec %{_libdir}/pear-desktop/youtube-music "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/pear-desktop
 
-# Upstream desktop Exec points into the bundle; rewrite to our wrapper
-sed -i 's|^Exec=.*|Exec=pear-desktop %U|' usr/share/applications/com.github.th-ch.youtube-music.desktop
-echo 'Keywords=pear;pear-desktop;music;player;' >> usr/share/applications/com.github.th-ch.youtube-music.desktop
-install -Dpm644 usr/share/applications/com.github.th-ch.youtube-music.desktop \
-  %{buildroot}%{_datadir}/applications/com.github.th-ch.youtube-music.desktop
+# Upstream desktop Exec points into the bundle; rewrite to our wrapper and
+# keep upstream's file names (they follow the app id)
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=pear-desktop %U|' "$desktop"
+  echo 'Keywords=pear;pear-desktop;music;player;' >> "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"

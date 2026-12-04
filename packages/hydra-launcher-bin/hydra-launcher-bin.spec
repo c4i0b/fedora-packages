@@ -83,10 +83,12 @@ exec %{_libdir}/hydra-launcher/hydralauncher "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/hydralauncher
 
-# Upstream desktop Exec points into the bundle; rewrite to our wrapper
-sed -i 's|^Exec=.*|Exec=hydralauncher %U|' usr/share/applications/hydralauncher.desktop
-install -Dpm644 usr/share/applications/hydralauncher.desktop \
-  %{buildroot}%{_datadir}/applications/hydralauncher.desktop
+# Upstream desktop Exec points into the bundle; rewrite to our wrapper and
+# keep upstream's file names (they follow the app id)
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=hydralauncher %U|' "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
@@ -104,8 +106,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %license LICENSE LICENSE.electron.txt LICENSES.chromium.html legendary-LICENSE legendary-NOTICE.md
 %{_bindir}/hydralauncher
 %{_libdir}/hydra-launcher/
-%{_datadir}/applications/hydralauncher.desktop
-%{_datadir}/icons/hicolor/*/apps/hydralauncher.png
+%{_datadir}/applications/*.desktop
+%{_datadir}/icons/hicolor/*/apps/*.png
 
 
 %changelog

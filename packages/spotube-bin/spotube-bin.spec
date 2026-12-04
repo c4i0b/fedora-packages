@@ -87,13 +87,14 @@ chmod 755 %{buildroot}%{_bindir}/spotube
 # Upstream desktop Exec points into the bundle; rewrite to our wrapper and
 # fix the upstream-generic Name/Categories ("Packaged desktop application",
 # Utility — no license text in the payload either, hence Source2)
-desktop_file=usr/share/applications/spotube.desktop
-sed -i -e 's|^Exec=.*|Exec=spotube %U|' \
-       -e 's|^Name=.*|Name=Spotube|' \
-       -e 's|^Comment=.*|Comment=Spotify-compatible client using YouTube Music|' \
-       -e 's|^Categories=.*|Categories=Audio;AudioVideo;Music;|' "$desktop_file"
-grep -q '^Exec=spotube' "$desktop_file" || exit 1
-install -Dpm644 "$desktop_file" %{buildroot}%{_datadir}/applications/spotube.desktop
+for desktop in usr/share/applications/*.desktop; do
+  sed -i -e 's|^Exec=.*|Exec=spotube %U|' \
+         -e 's|^Name=.*|Name=Spotube|' \
+         -e 's|^Comment=.*|Comment=Spotify-compatible client using YouTube Music|' \
+         -e 's|^Categories=.*|Categories=Audio;AudioVideo;Music;|' "$desktop"
+  grep -q '^Exec=spotube' "$desktop" || exit 1
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
@@ -108,7 +109,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %license LICENSE
 %{_bindir}/spotube
 %{_libdir}/spotube/
-%{_datadir}/applications/spotube.desktop
+%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 
 

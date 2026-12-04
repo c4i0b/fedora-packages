@@ -59,13 +59,16 @@ exec %{_libdir}/winboat/winboat "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/winboat
 
-# Upstream desktop Exec points into /opt; rewrite to our wrapper
-sed -i 's|^Exec=.*|Exec=winboat %U|' usr/share/applications/winboat.desktop
-install -Dpm644 usr/share/applications/winboat.desktop \
-  %{buildroot}%{_datadir}/applications/winboat.desktop
+# Upstream desktop Exec points into /opt; rewrite to our wrapper and keep
+# upstream's file names (they follow the app id)
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=winboat %U|' "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
-install -Dpm644 usr/share/icons/hicolor/scalable/apps/winboat.svg \
-  %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/winboat.svg
+for icon in usr/share/icons/hicolor/*/apps/*.svg; do
+  install -Dpm644 "$icon" "%{buildroot}%{_datadir}/icons/hicolor/${icon#*hicolor/}"
+done
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
@@ -75,7 +78,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_bindir}/winboat
 %{_libdir}/winboat/
 %{_datadir}/applications/*.desktop
-%{_datadir}/icons/hicolor/scalable/apps/*.svg
+%{_datadir}/icons/hicolor/*/apps/*.svg
 
 
 %changelog

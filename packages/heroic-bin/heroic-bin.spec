@@ -60,10 +60,12 @@ exec %{_libdir}/heroic/heroic "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/heroic
 
-# Upstream desktop Exec points into the bundle; rewrite to our wrapper
-sed -i 's|^Exec=.*|Exec=heroic %U|' usr/share/applications/heroic.desktop
-install -Dpm644 usr/share/applications/heroic.desktop \
-  %{buildroot}%{_datadir}/applications/heroic.desktop
+# Upstream desktop Exec points into the bundle; rewrite to our wrapper and
+# keep upstream's file names (they follow the app id)
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=heroic %U|' "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
@@ -79,7 +81,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %license COPYING LICENSE.electron.txt LICENSES.chromium.html
 %{_bindir}/heroic
 %{_libdir}/heroic/
-%{_datadir}/applications/heroic.desktop
+%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 
 

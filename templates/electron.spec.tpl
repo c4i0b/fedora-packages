@@ -55,6 +55,8 @@ install -d "$appdir"
 cp -a __PAYLOAD_DIR__/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
 
+[ -x "$appdir"/__BIN__ ] || { echo "upstream bundle lacks __BIN__ (renamed?)" >&2; exit 1; }
+
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/__NAME__ <<EOF
 #!/bin/sh
@@ -62,8 +64,12 @@ exec %{_libdir}/__NAME__/__BIN__ "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/__NAME__
 
-install -Dpm644 usr/share/applications/__APPID__.desktop \
-  %{buildroot}%{_datadir}/applications/__APPID__.desktop
+# Upstream renames the desktop/app-id and icon names between releases: ship
+# whatever the bundle carries and only rewrite Exec
+for desktop in usr/share/applications/*.desktop; do
+  sed -i 's|^Exec=.*|Exec=__NAME__ %U|' "$desktop"
+  install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
+done
 for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
 done
