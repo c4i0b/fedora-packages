@@ -64,8 +64,10 @@
   `../../src/harfbuzz-subset.cc`); `cargo vendor` flattens the package, so
   those paths point outside the tree and the build dies with "No such file
   or directory". Ship the enclosing repo as its own Source pinned to the
-  lock rev, re-point the vendored build script at it in %prep, and guard
-  that the lock still carries the pin so a bump fails loud (wordcraft).
+  lock rev and make the expected relative path resolve to it in %prep
+  (wordcraft symlinks the root `src`); do not edit the vendored build.rs,
+  cargo rejects the changed checksum. Guard that the lock still carries
+  the pin so a bump fails loud.
 - A `[patch.crates-io]` entry for a crate nothing in the graph depends on is
   never vendored, yet cargo eagerly validates every patch entry against the
   directory source and aborts — vendor-sources.py drops unvendored **git**

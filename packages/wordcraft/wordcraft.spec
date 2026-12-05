@@ -57,13 +57,14 @@ tar -xf %{SOURCE2}
 # printed; the prep macro only rewrites crates-io
 cat vendor-deps/git-sources.conf >> .cargo/config.toml
 # cargo vendor flattens a git subdirectory package, so harfbuzz-subset-sys's
-# ../../src (the harfbuzz repo root, two levels above rust/) lands outside
-# the tree: re-point its build script at the Source2 checkout
+# ../../src (the harfbuzz repo root, two levels above rust/) resolves to the
+# workspace root instead of the checkout. Make that path point at Source2;
+# rewriting the vendored build.rs would break cargo's checksum instead.
 grep -qF "harfbuzz.git?rev=%{harfbuzz_rev}" Cargo.lock \
     || { echo "error: Cargo.lock no longer pins harfbuzz %{harfbuzz_rev}; update harfbuzz_rev" >&2
          exit 1; }
-sed -i "s|\.\./\.\./src|../../harfbuzz-%{harfbuzz_rev}/src|g" \
-    vendor-deps/harfbuzz-subset-sys/build.rs
+test ! -e src
+ln -s harfbuzz-%{harfbuzz_rev}/src src
 
 %build
 # %%cargo_build cannot select a workspace member: its -n flag is
