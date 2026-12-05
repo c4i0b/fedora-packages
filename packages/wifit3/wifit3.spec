@@ -1,5 +1,5 @@
 Name:           wifit3
-Version:        0.7.4
+Version:        0.7.5
 Release:        1%{?dist}
 Summary:        Wireless auditor TUI talking to USB Wi-Fi adapters from userland
 
@@ -52,6 +52,9 @@ export PYTHONPATH=%{buildroot}%{python3_sitelib}
 %{_bindir}/wifit3
 
 %changelog
+* Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.7.5-1
+- Update to 0.7.5
+
 * Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.7.4-1
 - Update to 0.7.4
 
