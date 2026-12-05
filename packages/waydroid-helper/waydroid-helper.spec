@@ -49,7 +49,9 @@ including Magisk, ARM translation, and various Google services alternatives.
 %autosetup -p1
 
 %build
-%meson
+# embedded_window pulls the casilda subproject + wlroots-0.20; disable it
+# since waydroid-helper is a noarch GTK/Python app with no embedded editor.
+%meson -Dembedded_window=disabled
 %meson_build
 
 %install
@@ -79,6 +81,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.jaoushingan.Waydr
 %changelog
 * Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.3.1-1
 - Update to 0.3.1
+- Disable embedded_window (casilda/wlroots-0.20): noarch GTK/Python builds
+  ship no embedded editor
 
 * Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 0.2.9-1
 - Initial package
