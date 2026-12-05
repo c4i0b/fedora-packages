@@ -24,7 +24,11 @@
   earendil-works/pi#6359) must hard-Require the `-full-i18n` subpackage for
   the wrapped major (exists in every chroot incl. EL10 AppStream) and probe
   the segmenter call in check, so the missing data fails the build rather
-  than the first TUI render.
+  than the first TUI render. A yargs/string-width bump can introduce the
+  segmenter into an otherwise working CLI (devcontainers-cli 0.92.0):
+  `--help` lays text out through string-width, so a `%check` that smokes
+  `--help` is the canary — a segfault there means missing ICU data, not a
+  broken release.
 - Agent CLIs that probe PATH before self-downloading helper binaries (pi
   resolves fd/fdfind/rg via systemBinaryNames, then falls back to a
   user-level downloader) should hard-Require the distro packages (fd-find,

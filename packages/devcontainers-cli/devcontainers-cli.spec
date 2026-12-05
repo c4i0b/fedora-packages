@@ -13,8 +13,20 @@ Source0:        https://registry.npmjs.org/@devcontainers/cli/-/cli-%{version}.t
 
 BuildArch:      noarch
 
-BuildRequires:  nodejs24
-Requires:       nodejs24
+# Single source for the wrapped Node major; the nodejsXX package names and
+# the versioned /usr/bin/node-XX interpreter both derive from it
+%global node_major 24
+%global node_pkg nodejs%{node_major}
+
+BuildRequires:  %{node_pkg}
+# Fedora/CentOS nodejs is small-icu: the string-width copy inlined in the
+# bundle keeps an Intl.Segmenter and segment() derefs a null BreakIterator
+# without the full-i18n data, killing the process (SIGSEGV, nodejs/node#51752).
+# `--help` lays its output out through string-width, so ICU data is required
+# at build time (the check probes it) and at runtime
+BuildRequires:  %{node_pkg}-full-i18n
+Requires:       %{node_pkg}
+Requires:       %{node_pkg}-full-i18n
 # OCI backend used by the up/build/exec commands (docker works too)
 Recommends:     podman
 
@@ -41,7 +53,7 @@ cp -a . %{buildroot}%{_prefix}/lib/node_modules/%{name}/
 install -Dpm755 /dev/null %{buildroot}%{_bindir}/devcontainer
 cat > %{buildroot}%{_bindir}/devcontainer <<'EOF'
 #!/bin/sh
-exec /usr/bin/node-24 %{_prefix}/lib/node_modules/devcontainers-cli/devcontainer.js "$@"
+exec /usr/bin/node-%{node_major} %{_prefix}/lib/node_modules/devcontainers-cli/devcontainer.js "$@"
 EOF
 
 # Yargs has completion() enabled but no `completion` command (no script to
@@ -59,14 +71,18 @@ complete -F _devcontainer_completion devcontainer
 EOF
 
 %check
+# probe the small-icu Segmenter crash (see the full-i18n Requires above) so
+# a future nodejs change re-breaks this build instead of the user's --help
+HOME=%{_builddir} %{_bindir}/node-%{node_major} -e \
+    'new Intl.Segmenter("en", {granularity: "grapheme"}).segment("hello world")'
 # Scratch HOME per repo convention; call the interpreter directly since the
 # wrapper hardcodes installed paths
-HOME=%{_builddir} %{_bindir}/node-24 devcontainer.js --version
-HOME=%{_builddir} %{_bindir}/node-24 devcontainer.js --help >/dev/null
+HOME=%{_builddir} %{_bindir}/node-%{node_major} devcontainer.js --version
+HOME=%{_builddir} %{_bindir}/node-%{node_major} devcontainer.js --help >/dev/null
 # completion engine must answer both subcommands and per-command flags
 # (tr: $(...) keeps the newlines, the comparison is space-separated)
-test "$(HOME=%{_builddir} %{_bindir}/node-24 devcontainer.js --get-yargs-completions devcontainer '' | tr '\n' ' ')" = "up set-up build run-user-commands read-configuration outdated upgrade features templates exec "
-HOME=%{_builddir} %{_bindir}/node-24 devcontainer.js --get-yargs-completions devcontainer up -- | grep -q -- --workspace-folder
+test "$(HOME=%{_builddir} %{_bindir}/node-%{node_major} devcontainer.js --get-yargs-completions devcontainer '' | tr '\n' ' ')" = "up set-up build run-user-commands read-configuration outdated upgrade features templates exec "
+HOME=%{_builddir} %{_bindir}/node-%{node_major} devcontainer.js --get-yargs-completions devcontainer up -- | grep -q -- --workspace-folder
 
 %files
 %license LICENSE.txt ThirdPartyNotices.txt

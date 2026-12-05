@@ -142,6 +142,15 @@ check_package() {
     echo "FAIL: $name: Rust spec BuildRequires gcc without gcc-c++ (C++ build scripts need g++)"
     fail=1
   fi
+  # Fedora nodejs is small-icu and Intl.Segmenter().segment() SIGSEGVs
+  # without the data subpackage (nodejs/node#51752); a spec that pulls
+  # nodejsNN-full-i18n must probe the call in check so the dep is justified
+  # and the crash cannot silently return (devcontainers-cli, pi-coding-agent)
+  if grep -qE '^BuildRequires:.*full-i18n' "$spec" \
+     && ! grep -q 'Intl.Segmenter' "$spec"; then
+    echo "FAIL: $name: BuildRequires nodejsNN-full-i18n without an Intl.Segmenter probe"
+    fail=1
+  fi
   if grep -q '%pyproject_' "$spec" && ! grep -q '^BuildRequires:.*pyproject-rpm-macros' "$spec"; then
     echo "FAIL: $name: uses %pyproject_* without BuildRequires: pyproject-rpm-macros"
     fail=1
