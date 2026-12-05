@@ -10,6 +10,7 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  desktop-file-utils
 
 # Bin-only crate: do not install sources into the cargo registry

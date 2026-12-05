@@ -10,6 +10,8 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+# harfbuzz-subset-sys builds a C++ subsetter; mock ships gcc but not g++
+BuildRequires:  gcc-c++
 BuildRequires:  desktop-file-utils
 
 # Bin-only crate: do not install sources into the cargo registry

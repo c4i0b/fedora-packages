@@ -10,6 +10,7 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 # craft-print builds C with cmake; no bindgen/aws-lc-sys users in the tree
 BuildRequires:  cmake
 BuildRequires:  desktop-file-utils

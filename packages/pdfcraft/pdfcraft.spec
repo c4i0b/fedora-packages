@@ -10,6 +10,7 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 # aws-lc-sys (via rustls, from pdfcraft-sign) builds C with cmake; no bindgen
 # users in the app's tree, so no clang-devel needed
 BuildRequires:  cmake

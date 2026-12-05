@@ -133,6 +133,15 @@ check_package() {
     echo "FAIL: $name: uses %cargo_* without BuildRequires: cargo-rpm-macros"
     fail=1
   fi
+  # cc-rs selects g++ for C++ deps, and mock's buildroot ships gcc but not
+  # g++ (wordcraft's harfbuzz-subset-sys): a Rust spec that already needs gcc
+  # for native code must list gcc-c++ too. Pure-Rust specs stay lean.
+  if grep -q '^BuildRequires:.*cargo-rpm-macros' "$spec" \
+     && grep -qE '^BuildRequires:.*\<gcc\>' "$spec" \
+     && ! grep -qE '^BuildRequires:.*gcc-c\+\+' "$spec"; then
+    echo "FAIL: $name: Rust spec BuildRequires gcc without gcc-c++ (C++ build scripts need g++)"
+    fail=1
+  fi
   if grep -q '%pyproject_' "$spec" && ! grep -q '^BuildRequires:.*pyproject-rpm-macros' "$spec"; then
     echo "FAIL: $name: uses %pyproject_* without BuildRequires: pyproject-rpm-macros"
     fail=1

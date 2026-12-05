@@ -10,6 +10,7 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 # cpal's ALSA backend resolves libasound through pkg-config
 BuildRequires:  pkgconfig(alsa)
 BuildRequires:  desktop-file-utils

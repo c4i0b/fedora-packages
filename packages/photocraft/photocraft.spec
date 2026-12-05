@@ -10,6 +10,7 @@ Source1:        vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 # aws-lc-sys (via rustls) and craft-print build C/C++ with cmake; pipewire-sys
 # runs bindgen, which needs libclang
 BuildRequires:  cmake

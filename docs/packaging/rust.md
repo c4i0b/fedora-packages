@@ -85,6 +85,11 @@
 - Craft-style app ids churn across releases (ai.storyteller.* renames):
   never hardcode the app id in %files or the .desktop — glob the desktop
   file and icons instead (see solidcraft).
+- Native build scripts can pick C++: mock ships gcc but not g++, so a Rust
+  spec that already BuildRequires gcc for a cc-rs dependency also needs
+  `BuildRequires: gcc-c++` (wordcraft's `harfbuzz-subset-sys`). The rust
+  template scaffolds g++ by default; tools/lib.sh rejects the gcc-only
+  combination.
 - GUI Rust apps: winit/wgpu dlopen their X11/Wayland/Vulkan/Xi/Xrandr
   client libs, which Rust binaries never auto-Require — list each one;
   re-check the set on every wgpu major bump.
