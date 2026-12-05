@@ -7,6 +7,12 @@ License:        MIT OR Apache-2.0
 URL:            https://github.com/storytold/wordcraft
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
+# harfbuzz-subset-sys compiles the subsetter from ../../src of its repo
+# checkout (the crate lives in rust/), which a flattened vendor tree lacks;
+# keep the pinned harfbuzz tree as a second source (see the prep step,
+# and bump the rev when Cargo.lock moves it — the guard fails loud)
+%global harfbuzz_rev f32ed1e548eaa8852bff47e49a90629a013a2faa
+Source2:        https://github.com/storytold/harfbuzz/archive/%{harfbuzz_rev}.tar.gz
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
@@ -44,10 +50,20 @@ merge. It reads and writes .docx documents and runs natively on Linux.
 
 %prep
 %autosetup -n %{name}-%{version} -p1 -a 1
+# autosetup honors only the last -a, so Source2 is unpacked by hand
+tar -xf %{SOURCE2}
 %cargo_prep -v vendor-deps
 # git-sourced crates (craft-libs) need the source replacements cargo vendor
 # printed; the prep macro only rewrites crates-io
 cat vendor-deps/git-sources.conf >> .cargo/config.toml
+# cargo vendor flattens a git subdirectory package, so harfbuzz-subset-sys's
+# ../../src (the harfbuzz repo root, two levels above rust/) lands outside
+# the tree: re-point its build script at the Source2 checkout
+grep -qF "harfbuzz.git?rev=%{harfbuzz_rev}" Cargo.lock \
+    || { echo "error: Cargo.lock no longer pins harfbuzz %{harfbuzz_rev}; update harfbuzz_rev" >&2
+         exit 1; }
+sed -i "s|\.\./\.\./src|../../harfbuzz-%{harfbuzz_rev}/src|g" \
+    vendor-deps/harfbuzz-subset-sys/build.rs
 
 %build
 # %%cargo_build cannot select a workspace member: its -n flag is
