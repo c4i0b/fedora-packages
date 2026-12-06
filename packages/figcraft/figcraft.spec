@@ -1,5 +1,5 @@
 Name:           figcraft
-Version:        0.19.0
+Version:        0.20.0
 Release:        1%{?dist}
 Summary:        Interface design and prototyping tool with live collaboration
 
@@ -89,6 +89,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Sun Dec 06 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.20.0-1
+- Update to 0.20.0
+
 * Mon Nov 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.0-1
 - Update to 0.19.0
 
