@@ -1,5 +1,5 @@
 Name:           topgrade
-Version:        17.17.0
+Version:        18.0.0
 Release:        1%{?dist}
 Summary:        Upgrade everything with one command
 
@@ -57,6 +57,9 @@ install -Dpm644 topgrade.1    %{buildroot}%{_mandir}/man1/topgrade.1*
 %{_mandir}/man1/topgrade.1*
 
 %changelog
+* Sun Dec 06 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 18.0.0-1
+- Update to 18.0.0
+
 * Tue Nov 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 17.17.0-1
 - Update to 17.17.0
 
