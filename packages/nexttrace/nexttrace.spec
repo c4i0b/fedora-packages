@@ -1,5 +1,5 @@
 %global goipath         github.com/nxtrace/NTrace-core
-Version:        1.7.6
+Version:        1.7.7
 
 %gometa -L -f
 
@@ -54,5 +54,8 @@ install -m 0755 -vp %{gobuilddir}/bin/* %{buildroot}%{_bindir}/
 %{_bindir}/nexttrace
 
 %changelog
+* Sun Dec 06 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.7.7-1
+- Update to 1.7.7
+
 * Fri Nov 13 2026 Caio Bruno <cbrunofb@gmail.com> - 1.7.6-1
 - Initial package
