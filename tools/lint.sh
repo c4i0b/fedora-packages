@@ -9,16 +9,27 @@ source "$root/tools/lib.sh"
 # no args lints everything
 fail=0
 
-# repo gate before per-spec lint: committable content here tops out ~35 KB,
-# so anything over 5 MB under packages/ is a fetched payload that lost its
-# ignored extension — a commit with it bounces at push (GH001 at 100 MB).
-# Gitignored files can never be committed and are skipped.
+# Repo gate: committable content should stay below 5 MB.
+# Large fetched payloads are allowed when ignored by Git.
 while IFS= read -r -d '' f; do
-  if [ "$(stat -c%s "$f")" -gt $((5*1024*1024)) ] \
-     && ! git -C "$root" check-ignore -q "$f"; then
-    echo "FAIL: oversize payload $f ($(($(stat -c%s "$f")/1024/1024)) MB, >5 MB ceiling, committable — GH001 at push)" >&2
-    fail=1
+  size=$(stat -c%s "$f")
+  [ "$size" -gt $((5*1024*1024)) ] || continue
+
+  # Distinguish ignored files (exit 0), non-ignored files (exit 1),
+  # and actual Git errors (exit >1).
+  if git -c safe.directory="$root" -C "$root" check-ignore -q -- "$f"; then
+    continue
+  else
+    rc=$?
+    if [ "$rc" -ne 1 ]; then
+      echo "FAIL: git check-ignore failed (exit $rc): $f" >&2
+      fail=1
+      continue
+    fi
   fi
+
+  echo "FAIL: oversize payload $f ($(($size/1024/1024)) MB, >5 MB ceiling, committable — GH001 at push)" >&2
+  fail=1
 done < <(find "$root/packages" -type f -print0)
 
 if [ "$#" -gt 0 ]; then
@@ -30,7 +41,9 @@ if [ "$#" -gt 0 ]; then
   done
   exit "$fail"
 fi
+
 for spec in "$root"/packages/*/*.spec; do
   lint_spec "$spec" || fail=1
 done
+
 exit "$fail"
