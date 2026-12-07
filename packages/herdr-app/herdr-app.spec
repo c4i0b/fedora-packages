@@ -29,6 +29,7 @@ BuildRequires:  libzstd-devel
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  vulkan-loader-devel
 BuildRequires:  wayland-devel
+BuildRequires:  zstd
 
 # Bin-only crate: do not install sources into the cargo registry
 %global cargo_install_lib false

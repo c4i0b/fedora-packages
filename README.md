@@ -244,7 +244,7 @@ Environment details, COPR integration, conventions and packaging quirks:
 
 ## Adding a package
 
-1. Check it is not already in Fedora or RPM Fusion (query the oldest stable release too), then scaffold with `just new-package <name>` (kinds: `source`, `go`, `rust`, `python`, `bun`, `electron`, `bin`; `source` is the default) and fill the remaining `__PLACEHOLDER__` values in the spec.
+1. Check it is not already in Fedora or RPM Fusion (query the oldest stable release too), then scaffold with `just new-package <name>` (kinds are the `templates/*.spec.tpl` basenames; `source` is the default) and fill the remaining `__PLACEHOLDER__` values in the spec.
 2. Run `just add-package <name>` (requires a configured `copr-cli` token).
 3. For automatic updates, add `packages/<name>/upstream` with the GitHub `owner/repo` slug or an `npm:<package>` reference.
 4. Run `just bump <name> <version>` to bump versions manually (what the autoupdate workflow does on its own).

@@ -9,8 +9,9 @@
   (especially for source builds) — then adapt to this repo's conventions.
   The reverse also bites: a dependency shipped in stable can be retired from
   rawhide (ccze for hollywood) — check both ends before relying on one.
-- Source builds are the priority: `just new-package <name> source|go|rust`
-  (vendoring runs automatically at SRPM time, which has network). The COPR
+- Source builds are the priority: `just new-package <name> <kind>` (the valid
+  kinds are the `templates/*.spec.tpl` basenames, `source` by default;
+  vendoring runs automatically at SRPM time, which has network). The COPR
   project also has build network enabled (`--enable-net on`, see
   `tools/setup-project.sh`), so builds may download self-contained
   toolchains at build time. When adding/converting, reference how existing

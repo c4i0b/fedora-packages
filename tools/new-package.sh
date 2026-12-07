@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage="usage: new-package.sh <name> [bin|source|go|rust|zig|dotnet|electron|bun|python|icon-theme|wallpaper]"
-name="${1:?$usage}"
-kind="${2:-bin}"
-
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib.sh
 source "$root/tools/lib.sh"
+
+# Kinds are exactly the template basenames; keep this list derived so a new
+# template never leaves the usage string stale (and the justfile default is
+# "source", so direct invocation matches it).
+kinds="$(cd "$root/templates" && for t in *.spec.tpl; do printf '%s\n' "${t%.spec.tpl}"; done | paste -sd'|' -)"
+usage="usage: new-package.sh <name> [${kinds:-source}]"
+name="${1:?$usage}"
+kind="${2:-source}"
 
 template="$root/templates/$kind.spec.tpl"
 [ -f "$template" ] || { echo "unknown template: $kind"; exit 1; }
@@ -25,7 +29,7 @@ trap - ERR
 
 echo "created packages/$name/$name.spec"
 echo "left to fill:"
-grep -oE '__[A-Z]+__' "$dir/$name.spec" | sort -u | sed 's/^/  /'
+unreplaced_placeholders "$dir/$name.spec" | sed 's/^/  /'
 echo "pending checks (must pass before push):"
 check_package "$dir" || true
 echo "next: just add-package $name"

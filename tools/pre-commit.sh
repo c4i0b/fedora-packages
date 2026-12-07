@@ -21,8 +21,8 @@ while IFS= read -r file; do
       case " $pkgs " in *" $pkg "*) ;; *) pkgs="$pkgs $pkg" ;; esac
       case "$file" in
         *.spec)
-          if git show ":$file" 2>/dev/null | grep -qE '__[A-Z]+__'; then
-            echo "FAIL: $file: unfilled __PLACEHOLDER__ values"
+          if git show ":$file" 2>/dev/null | grep -qE "$template_placeholder_re"; then
+            echo "FAIL: $file: unfilled $template_placeholder_re values"
             fail=1
           fi
           ;;
