@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Icon=uad-ng
+Name=Universal Android Debloater
+GenericName=Android Debloater
+Comment=Remove pre-installed apps from Android devices
+Exec=uad-ng
+Terminal=false
+Categories=Development;Utility;
+Keywords=UAD;Android;Debloat;ADB;
