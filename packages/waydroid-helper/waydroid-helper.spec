@@ -1,5 +1,5 @@
 Name:           waydroid-helper
-Version:        0.3.1
+Version:        0.3.2
 Release:        1%{?dist}
 Summary:        A GUI application for Waydroid configuration and extension installation
 
@@ -79,6 +79,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.jaoushingan.Waydr
 %{_userunitdir}/waydroid-monitor.service
 
 %changelog
+* Mon Dec 07 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.3.2-1
+- Update to 0.3.2
+
 * Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.3.1-1
 - Update to 0.3.1
 - Disable embedded_window (casilda/wlroots-0.20): noarch GTK/Python builds
