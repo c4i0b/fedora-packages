@@ -51,7 +51,10 @@ including Magisk, ARM translation, and various Google services alternatives.
 %build
 # embedded_window pulls the casilda subproject + wlroots-0.20; disable it
 # since waydroid-helper is a noarch GTK/Python app with no embedded editor.
-%meson -Dembedded_window=disabled
+# gamepad hard-requires embedded_window upstream (meson .require()), and
+# the Fedora meson macro passes --auto-features=enabled, which forces the
+# auto feature on and dies in setup (v0.3.2) — disable it explicitly too.
+%meson -Dembedded_window=disabled -Dgamepad=disabled
 %meson_build
 
 %install
