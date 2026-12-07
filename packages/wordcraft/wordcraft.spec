@@ -1,5 +1,5 @@
 Name:           wordcraft
-Version:        0.20.1
+Version:        0.20.2
 Release:        1%{?dist}
 Summary:        Word processor with docx support, track changes and mail merge
 
@@ -103,6 +103,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Mon Dec 07 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.20.2-1
+- Update to 0.20.2
+
 * Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.20.1-1
 - Update to 0.20.1
 
