@@ -1,6 +1,8 @@
-# Bundled JVM/Skiko payload IS the product (binary bundle, requested as
-# "levyra"): stripping corrupts the embedded runtime; rpm 6 also fails on
-# the empty debugsource list — see docs/packaging/general.md
+# Bundled jpackage JVM/Compose-Skiko payload IS the product (-bin policy):
+# upstream ships the Linux bundle as-is; building from source would need the
+# full Kotlin/Gradle/Compose toolchain and Android-shared sources. Stripping
+# corrupts the embedded runtime; rpm 6 fails on empty debugsource.
+# See docs/packaging/general.md
 %global debug_package %{nil}
 %global __strip /bin/true
 
@@ -8,11 +10,12 @@
 %global __provides_exclude_from ^%{_libdir}/levyra/.*$
 %global __requires_exclude_from ^%{_libdir}/levyra/.*$
 
-Name:           levyra
+Name:           levyra-bin
 Version:        3.2.9
 Release:        1%{?dist}
 Summary:        Music player with YouTube Music streaming and synced lyrics
-
+Obsoletes:      levyra < %{version}-%{release}
+Provides:       levyra = %{version}-%{release}
 License:        GPL-3.0-only
 URL:            https://github.com/LUC4N3X/Levyra-deepsound
 Source0:        %{url}/releases/download/v%{version}/LEVYRA-Linux-%{version}-x64.rpm
