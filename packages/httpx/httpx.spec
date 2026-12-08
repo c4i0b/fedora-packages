@@ -1,5 +1,5 @@
 %global goipath         github.com/projectdiscovery/httpx
-Version:        1.13.0
+Version:        1.13.1
 
 %gometa -L -f
 
@@ -56,6 +56,9 @@ install -m 0755 -vp %{gobuilddir}/bin/* %{buildroot}%{_bindir}/
 %{_bindir}/httpx
 
 %changelog
+* Tue Dec 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.13.1-1
+- Update to 1.13.1
+
 * Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.13.0-1
 - Update to 1.13.0
 
