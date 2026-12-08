@@ -1,0 +1,116 @@
+Name:           mailcraft
+Version:        0.45.0
+Release:        1%{?dist}
+Summary:        Local-first email client with IMAP, SMTP and offline search
+
+License:        MIT OR Apache-2.0
+URL:            https://github.com/ZIDAN44/mailcraft
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
+Source1:        vendor.tar.zst
+
+BuildRequires:  cargo-rpm-macros
+BuildRequires:  gcc
+BuildRequires:  gcc-c++
+BuildRequires:  desktop-file-utils
+
+# Bin-only crate: do not install sources into the cargo registry
+%global cargo_install_lib false
+
+# craft trees (wgpu/egui closure) can outgrow COPR's 5 h timeout on slow
+# workers at single-unit codegen with full debug info: parallelize codegen
+# and skip DWARF (no debug package is shipped anyway)
+%global rustflags_codegen_units 16
+%global rustflags_debuginfo 0
+
+# Release profile strips the binary and vendor sources trip the shebang BRP
+%global debug_package %{nil}
+
+# winit/wgpu dlopen these at runtime; Rust binaries declare no auto-deps
+Requires:       libX11%{?_isa}
+Requires:       libXcursor%{?_isa}
+Requires:       libXi%{?_isa}
+Requires:       libXrandr%{?_isa}
+Requires:       libxkbcommon%{?_isa}
+Requires:       libxkbcommon-x11%{?_isa}
+Requires:       libwayland-client%{?_isa}
+Requires:       vulkan-loader%{?_isa}
+# attachments open through xdg-open; theme, printing and notifications go
+# through the desktop portal (both optional in a headless setup)
+Recommends:     xdg-utils
+Recommends:     xdg-desktop-portal
+Recommends:     (gnome-keyring or kf6-kwallet)
+
+%description
+MailCraft is an open-source, local-first email client with the familiar
+three-pane workflow: folders, a date-grouped message list, a reading pane,
+conversations, offline cache and search, drafts and attachments. It speaks
+IMAP, POP3, SMTP, JMAP and Exchange (Graph/EWS), keeps passwords in the
+system keyring and ships a command-line client that drives the same
+commands as the window.
+
+%prep
+%autosetup -n %{name}-%{version} -p1 -a 1
+%cargo_prep -v vendor-deps
+# git-sourced crates and [patch.crates-io] replacements need the source
+# replacements cargo vendor printed; the prep macro only rewrites crates-io
+cat vendor-deps/git-sources.conf >> .cargo/config.toml
+
+%build
+# %%cargo_build cannot select a workspace member: its -n flag is
+# --no-default-features and parametric macros reject other option letters
+# zbus-lockstep's validate macro looks for ../xml relative to the crate
+# being compiled: in a vendored tree that resolves to the vendored "xml"
+# crate (whose extensionless LICENSE panics the macro) instead of
+# atspi-common's D-Bus XML dir
+[ -d vendor-deps/atspi-common/xml ] && export LOCKSTEP_XML_PATH="$(pwd)/vendor-deps/atspi-common/xml"
+%{__cargo} build %{?_smp_mflags} -Z avoid-dev-deps --profile rpm -p %{name} -p %{name}-cli
+
+%install
+install -Dm755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
+install -Dm755 target/release/%{name}-cli %{buildroot}%{_bindir}/%{name}-cli
+
+# upstream churns its app id between releases: derive it from the desktop
+# file and carry the same one to the metainfo and file-manager actions
+app_id=$(basename packaging/linux/*.desktop .desktop)
+metainfo=packaging/linux/$app_id.metainfo.xml.in
+install -Dm644 "packaging/linux/$app_id.desktop" \
+    "%{buildroot}%{_datadir}/applications/$app_id.desktop"
+
+# the metainfo carries @VERSION@/@DATE@ placeholders (honour reproducible
+# builds when SOURCE_DATE_EPOCH is set)
+metainfo_date="$(date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%%s)}" +%%F)"
+grep -q '@VERSION@' "$metainfo" && grep -q '@DATE@' "$metainfo" \
+    || { echo "error: metainfo placeholders changed in $metainfo" >&2; exit 1; }
+install -d %{buildroot}%{_metainfodir}
+sed -e "s/@VERSION@/%{version}/g" -e "s/@DATE@/$metainfo_date/g" "$metainfo" \
+    > "%{buildroot}%{_metainfodir}/$app_id.metainfo.xml"
+
+cp -R assets/app-icon/hicolor %{buildroot}%{_datadir}/icons/
+
+# "Send with MailCraft" file-manager menus (Dolphin, Nemo and FileManager-Actions)
+install -Dm644 packaging/linux/file-managers/dolphin.desktop \
+    "%{buildroot}%{_datadir}/kio/servicemenus/$app_id.desktop"
+install -Dm644 packaging/linux/file-managers/nemo.nemo_action \
+    "%{buildroot}%{_datadir}/nemo/actions/$app_id.nemo_action"
+install -Dm644 packaging/linux/file-managers/file-manager-actions.desktop \
+    "%{buildroot}%{_datadir}/file-manager/actions/$app_id.desktop"
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/$app_id.desktop
+%{buildroot}%{_bindir}/%{name}-cli --version >/dev/null
+
+%files
+%license LICENSE-APACHE LICENSE-MIT
+%doc README.md ATTRIBUTION.md
+%{_bindir}/%{name}
+%{_bindir}/%{name}-cli
+%{_datadir}/applications/*.desktop
+%{_datadir}/metainfo/*.metainfo.xml
+%{_datadir}/icons/hicolor/*/apps/*
+%{_datadir}/kio/servicemenus/*.desktop
+%{_datadir}/nemo/actions/*.nemo_action
+%{_datadir}/file-manager/actions/*.desktop
+
+%changelog
+* Mon Dec 07 2026 Caio Bruno <cbrunofb@gmail.com> - 0.45.0-1
+- Initial package
