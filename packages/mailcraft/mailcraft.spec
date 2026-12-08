@@ -103,7 +103,8 @@ install -Dm644 packaging/linux/file-managers/file-manager-actions.desktop \
     "%{buildroot}%{_datadir}/file-manager/actions/$app_id.desktop"
 
 %check
-desktop-file-validate %{buildroot}%{_datadir}/applications/$app_id.desktop
+# sections are separate shells: the install section's app_id is not here
+desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{buildroot}%{_bindir}/%{name}-cli --version >/dev/null
 
 %files
