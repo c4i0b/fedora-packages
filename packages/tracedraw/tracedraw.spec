@@ -25,7 +25,8 @@ BuildRequires:  desktop-file-utils
 # Release profile strips the binary and vendor sources trip the shebang BRP
 %global debug_package %{nil}
 
-# winit/wgpu dlopen these at runtime; Rust binaries declare no auto-deps
+# glow (OpenGL) and winit dlopen these at runtime; Rust binaries declare
+# no auto-deps
 Requires:       libX11%{?_isa}
 Requires:       libXcursor%{?_isa}
 Requires:       libXi%{?_isa}
@@ -33,7 +34,10 @@ Requires:       libXrandr%{?_isa}
 Requires:       libxkbcommon%{?_isa}
 Requires:       libxkbcommon-x11%{?_isa}
 Requires:       libwayland-client%{?_isa}
-Requires:       vulkan-loader%{?_isa}
+Requires:       libwayland-cursor%{?_isa}
+Requires:       libwayland-egl%{?_isa}
+Requires:       libEGL%{?_isa}
+Requires:       libGL%{?_isa}
 
 %description
 TraceDraw is an open-source vector illustration, page layout and print

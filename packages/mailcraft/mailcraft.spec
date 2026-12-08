@@ -33,6 +33,10 @@ Requires:       libXrandr%{?_isa}
 Requires:       libxkbcommon%{?_isa}
 Requires:       libxkbcommon-x11%{?_isa}
 Requires:       libwayland-client%{?_isa}
+Requires:       libwayland-cursor%{?_isa}
+Requires:       libwayland-egl%{?_isa}
+Requires:       libEGL%{?_isa}
+Requires:       libGL%{?_isa}
 Requires:       vulkan-loader%{?_isa}
 # attachments open through xdg-open; theme, printing and notifications go
 # through the desktop portal (both optional in a headless setup)
