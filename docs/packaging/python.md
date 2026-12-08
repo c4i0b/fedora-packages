@@ -25,6 +25,11 @@
 - If upstream ships `[tool.uv] override-dependencies`, install with
   `uv pip --python <venv>/bin/python` — plain pip ignores the overrides
   and dies with ResolutionImpossible (hermes-agent cba9b46).
+- Upstream asset dirs copied into `%{_datadir}` come and go between releases
+  (`optional-mcps` vanished in hermes-agent 1.0.0): copy only what exists
+  (`for p in ...; do [ -e "$p" ] || continue; cp -a "$p" ...; done`) and guard
+  the core payload (`[ -d .../skills ] || exit 1`) so a hardcoded list never
+  breaks `%install` on the next bump.
 
 ## Wheel builds
 
