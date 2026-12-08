@@ -17,8 +17,8 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           pi-lens
-Version:        4.5.3
-Release:        2%{?dist}
+Version:        4.6.0
+Release:        1%{?dist}
 Summary:        Real-time code feedback for the pi coding agent (LSP, linters, analysis)
 
 License:        MIT
@@ -86,6 +86,9 @@ echo "    pi install %{extdir}"
 %{extdir}
 
 %changelog
+* Tue Dec 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.6.0-1
+- Update to 4.6.0
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 4.5.3-2
 - Print the per-user activation command at install time
 
