@@ -85,7 +85,10 @@ install -d %{buildroot}%{_metainfodir}
 sed -e "s/@VERSION@/%{version}/g" -e "s/@DATE@/$metainfo_date/g" "$metainfo" \
     > "%{buildroot}%{_metainfodir}/$app_id.metainfo.xml"
 
-cp -R assets/app-icon/hicolor %{buildroot}%{_datadir}/icons/
+# ship whatever sizes upstream provides (they change between releases)
+for icon in assets/app-icon/hicolor/*/apps/*; do
+    install -Dm644 "$icon" "%{buildroot}%{_datadir}/icons/hicolor/${icon#assets/app-icon/hicolor/}"
+done
 
 # "Send with MailCraft" file-manager menus (Dolphin, Nemo and FileManager-Actions)
 install -Dm644 packaging/linux/file-managers/dolphin.desktop \
