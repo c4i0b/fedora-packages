@@ -1,5 +1,5 @@
 Name:           vectorcraft
-Version:        0.25.2
+Version:        0.25.3
 Release:        1%{?dist}
 Summary:        Vector art editor for illustrations, SVG and PDF
 
@@ -84,6 +84,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Tue Dec 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.25.3-1
+- Update to 0.25.3
+
 * Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.25.2-1
 - Update to 0.25.2
 
