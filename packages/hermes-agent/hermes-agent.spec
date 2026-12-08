@@ -66,8 +66,13 @@ for b in hermes hermes-agent hermes-acp; do
 done
 
 install -d -m755 %{buildroot}%{_datadir}/%{name}
-cp -a skills locales optional-mcps optional-skills plugin-catalog \
-    cli-config.yaml.example %{buildroot}%{_datadir}/%{name}/
+# Upstream retires/adds optional asset dirs between releases (optional-mcps
+# went away in 1.0.0); copy what exists, fail loud if the core payload vanishes
+for p in skills locales optional-skills plugin-catalog cli-config.yaml.example; do
+    [ -e "$p" ] || continue
+    cp -a "$p" %{buildroot}%{_datadir}/%{name}/
+done
+[ -d %{buildroot}%{_datadir}/%{name}/skills ] || exit 1
 
 %check
 # Run under a scratch HOME: hermes writes ~/.hermes on first run
