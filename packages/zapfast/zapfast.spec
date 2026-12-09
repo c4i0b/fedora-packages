@@ -1,5 +1,5 @@
 Name:           zapfast
-Version:        0.21.3
+Version:        0.22.0
 Release:        1%{?dist}
 Summary:        Fast, native WhatsApp client
 
@@ -87,5 +87,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/zapfast.desktop
 %{_datadir}/zapfast/omarchy/zapfast-theme
 
 %changelog
+* Wed Dec 09 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.22.0-1
+- Update to 0.22.0
+
 * Thu Dec 03 2026 Caio Bruno <cbrunofb@gmail.com> - 0.21.3-1
 - Initial package
