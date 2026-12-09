@@ -23,6 +23,17 @@ event-driven refresh when autoupdate/auto-merge/validate complete).
   semantically wrong bump whose tarball exists.
 - JSON responses are parsed with `json.loads` in the resolver (the old
   `grep -oE` trick died with the bash version; do not resurrect it).
+- Before a candidate bump is written to a branch, every `SourceN` URL whose
+  path contains `%{version}`/`%{tag}` is HEAD-probed (`resolve.py`): a new
+  release can exist while its spec-named asset does not (levyra-bin 3.2.10
+  shipped APK/Windows only, so `LEVYRA-Linux-…-x64.rpm` 404'd and the in-job
+  gate failed). A definitive 404/410 skips that one package with a
+  `::warning::[asset-missing]` and an `ASSET`/`SKIP` stat line — counted as
+  `asset_skips` in `[rate-summary]` — instead of turning every bump in the
+  run red. Only 404/410 skip; throttled (403/429, retried) or other
+  inconclusive probes are left to the SRPM gate. `rpm_version()` must stay
+  in sync with bump.sh's `-`/space sanitization. Keep this preflight pure
+  logic unit-tested in `tools/tests/` (real spec shapes, no network).
 - Scheduled multiple times per day (see `autoupdate.yml` for the cron); an
   in-script empty-commit keepalive (only after 45 idle days) defeats
   GitHub's 60-day inactivity rule — do not use keepalive-workflow actions

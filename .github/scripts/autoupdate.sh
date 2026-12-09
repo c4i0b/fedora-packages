@@ -107,12 +107,16 @@ total_req="$(grep -c '^REQ' "$stats" || true)"
 read -r c200 c403 c429 c404 minrl <<< "$(awk -F'\t' '$1=="REQ"{c[$3]++; if($5+0>0 && (m==0||$5+0<m)) m=$5+0} END{print c[200]+0, c[403]+0, c[429]+0, c[404]+0, m+0}' "$stats")"
 cother=$(( total_req - c200 - c403 - c429 - c404 ))
 retries="$(grep -c '^RETRY' "$stats" || true)"
+# asset probes do not spend API quota (codeload/objects), and an asset-skip
+# is a deliberate keep-current decision, not a failed resolution
+asset_probes="$(grep -c '^ASSET' "$stats" || true)"
+asset_skips="$(grep -c '^SKIP' "$stats" || true)"
 # a failed request is not a failed package: the tags fallback 404s first
-final_fail=$(( packages_total - $(find "$resolved" -type f | wc -l) ))
+final_fail=$(( packages_total - $(find "$resolved" -type f | wc -l) - asset_skips ))
 wall=$(( $(date +%s) - job_start ))
 # a 404 on releases/latest is expected for tags-only repos (the fallback
 # resolves them), so it gets its own bucket instead of polluting "other"
-summary="packages=$packages_total bumped=$bumped requests=$total_req ok200=$c200 throttled403=$c403 throttled429=$c429 fallback404=$c404 other=$cother retries=$retries final_failures=$final_fail min_rlrem=$minrl wall=${wall}s"
+summary="packages=$packages_total bumped=$bumped asset_probes=$asset_probes asset_skips=$asset_skips requests=$total_req ok200=$c200 throttled403=$c403 throttled429=$c429 fallback404=$c404 other=$cother retries=$retries final_failures=$final_fail min_rlrem=$minrl wall=${wall}s"
 echo "::notice::[rate-summary] $summary"
 
 # The branch stays local: pushing it here would fire the COPR webhook on a

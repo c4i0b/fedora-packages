@@ -105,6 +105,84 @@ class StripReleaseTag(unittest.TestCase):
         self.assertEqual(resolve.strip_release_tag("2.2.5"), "2.2.5")
 
 
+class AssetPreflight(unittest.TestCase):
+    """A bump whose spec-named source does not exist for the new release
+    must be skipped with a log line, not fail the whole gate. Pure logic
+    only: the HEAD probes live in resolve.Http and need no network here."""
+
+    def test_rpm_version_matches_bump_sanitization(self):
+        self.assertEqual(resolve.rpm_version("2026-08-10"), "2026.08.10")
+        self.assertEqual(resolve.rpm_version("1.2.3-rc.1"), "1.2.3.rc.1")
+
+    def test_spec_version(self):
+        self.assertEqual(resolve.spec_version("Name: x\nVersion:        1.2.3\n"),
+                         "1.2.3")
+        self.assertIsNone(resolve.spec_version("Name: x\n"))
+
+    def test_levyra_asset_urls_expand_both_sources(self):
+        spec = ("URL:            https://github.com/LUC4N3X/Levyra-deepsound\n"
+                "Source0:        %{url}/releases/download/v%{version}/"
+                "LEVYRA-Linux-%{version}-x64.rpm\n"
+                "Source1:        %{url}/raw/refs/tags/v%{version}/LICENSE\n")
+        self.assertEqual(resolve.versioned_source_urls(spec, "3.2.10", "levyra-bin"), [
+            "https://github.com/LUC4N3X/Levyra-deepsound/releases/download/"
+            "v3.2.10/LEVYRA-Linux-3.2.10-x64.rpm",
+            "https://github.com/LUC4N3X/Levyra-deepsound/raw/refs/tags/"
+            "v3.2.10/LICENSE",
+        ])
+
+    def test_multi_arch_releases_and_local_sources(self):
+        spec = ("Source0: https://github.com/anomalyco/opencode/releases/"
+                "download/v%{version}/opencode-desktop-linux-x86_64.rpm\n"
+                "Source1: https://github.com/anomalyco/opencode/releases/"
+                "download/v%{version}/opencode-desktop-linux-aarch64.rpm\n"
+                "Source2: https://raw.githubusercontent.com/anomalyco/opencode/"
+                "v%{version}/LICENSE\n"
+                "Source3: vendor.tar.zst\n")
+        urls = resolve.versioned_source_urls(spec, "2.5.0", "opencode-desktop-bin")
+        self.assertEqual(len(urls), 3)
+        self.assertTrue(all("v2.5.0" in u for u in urls))
+
+    def test_tag_macro_keeps_raw_dashed_tag(self):
+        spec = ("%global tag 2026-08-10\n"
+                "Source0: https://github.com/vinceliuice/Colloid-icon-theme/"
+                "archive/refs/tags/%{tag}.tar.gz\n")
+        self.assertEqual(resolve.versioned_source_urls(spec, "2026-08-10", "x"), [
+            "https://github.com/vinceliuice/Colloid-icon-theme/archive/refs/"
+            "tags/2026-08-10.tar.gz",
+        ])
+
+    def test_tag_macro_without_global_tag_is_pinned(self):
+        spec = ("Source0: https://github.com/o/r/releases/download/%{tag}/r.tar.gz\n")
+        self.assertEqual(resolve.versioned_source_urls(spec, "2.0", "r"), [])
+
+    def test_commit_pins_and_fragment_names(self):
+        pinned = ("Source0: https://codeload.github.com/crunchsec/crunch/"
+                  "tar.gz/%{commit}#/crunch-%{commit}.tar.gz\n")
+        self.assertEqual(resolve.versioned_source_urls(pinned, "1.0", "crunch"), [])
+        versioned = ("Source0: https://codeload.github.com/aanarchyy/bully/"
+                     "tar.gz/refs/tags/%{version}#/bully-%{version}.tar.gz\n")
+        self.assertEqual(resolve.versioned_source_urls(versioned, "3.1", "bully"), [
+            "https://codeload.github.com/aanarchyy/bully/tar.gz/refs/tags/3.1",
+        ])
+
+    def test_unknown_macros_are_not_guessed(self):
+        spec = ("URL: https://github.com/o/r\n"
+                "Source0: %{url}/archive/refs/tags/v%{version}.tar.gz\n"
+                "Source1: https://example.com/%{archivename}-%{version}.tar.gz\n")
+        urls = resolve.versioned_source_urls(spec, "1.0", "x")
+        self.assertEqual(len(urls), 1)
+        self.assertTrue(urls[0].endswith("v1.0.tar.gz"))
+
+    def test_only_definitive_404_410_skip(self):
+        self.assertFalse(resolve.missing_asset([]))
+        self.assertFalse(resolve.missing_asset([200, 200]))
+        self.assertTrue(resolve.missing_asset([200, 404]))
+        self.assertTrue(resolve.missing_asset([410]))
+        # throttled/inconclusive probes stay with the SRPM gate
+        self.assertFalse(resolve.missing_asset([403, 405, 0, 500]))
+
+
 class JsonField(unittest.TestCase):
     def test_compact_and_pretty(self):
         self.assertEqual(resolve.json_field('{"tag_name":"v1.0"}', "tag_name"),

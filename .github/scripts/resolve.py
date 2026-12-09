@@ -13,6 +13,7 @@ sidesteps the CDN quirks that forced curl workarounds before.
 """
 
 import concurrent.futures
+import glob
 import json
 import os
 import re
@@ -85,6 +86,60 @@ def strip_release_tag(tag_name):
     return m.group(1) if m else v
 
 
+def rpm_version(version):
+    """Upstream version -> RPM Version; keep in sync with bump.sh's sed
+    (RPM forbids '-' and spaces in Version, tags may contain them)."""
+    return version.replace("-", ".").replace(" ", ".")
+
+
+def spec_version(spec_text):
+    """Current Version: of a spec (None when absent)."""
+    m = re.search(r"^Version:\s+(\S+)", spec_text, re.M)
+    return m.group(1) if m else None
+
+
+def versioned_source_urls(spec_text, version, name):
+    """SourceN URLs that change with this candidate version, expanded as
+    the bump would expand them. Only name/version/tag/url are substituted:
+    commit pins, vendor tarballs and other %globals are unaffected by a
+    bump, so probing them would only add noise. A '#/filename' suffix
+    (codeload) is a fragment, not part of the HTTP request."""
+    m = re.search(r"^URL:\s+(\S+)", spec_text, re.M)
+    home = m.group(1) if m else ""
+    # bump.sh only rewrites %global tag when the spec declares one; a
+    # %{tag} URL without it is pinned, not a version-dependent source
+    has_tag = bool(re.search(r"^%global tag\b", spec_text, re.M))
+    subs = {
+        "%{name}": name,
+        "%{version}": rpm_version(version),
+        "%{tag}": version,
+        "%{url}": home,
+    }
+    urls = []
+    for line in spec_text.splitlines():
+        m = re.match(r"^Source\d+:\s*(.*)$", line)
+        if not m:
+            continue
+        src = m.group(1)
+        if "%{version}" not in src and not (has_tag and "%{tag}" in src):
+            continue
+        for key, val in subs.items():
+            src = src.replace(key, val)
+        src = src.split("#", 1)[0]
+        if "%{" in src or not src.startswith(("http://", "https://")):
+            continue
+        urls.append(src)
+    return list(dict.fromkeys(urls))
+
+
+def missing_asset(statuses):
+    """Only a definitive 404/410 means the bump cannot build (the tarball
+    named in the spec does not exist for that version). A throttled or
+    transient probe is inconclusive: let the SRPM gate decide instead of
+    silently skipping a real release."""
+    return any(status in (404, 410) for status in statuses)
+
+
 def json_field(body, field):
     """First occurrence of a key in compact or pretty JSON, recursing into
     arrays (None on any parse failure — the caller decides whether that is
@@ -123,6 +178,47 @@ class Http:
         with self.lock:
             with open(self.stats_path, "a") as f:
                 f.write(line + "\n")
+
+    def note(self, line):
+        """Append a non-request stat line (ASSET/SKIP are not API quota)."""
+        self._stat(line)
+
+    def head(self, pkg, url):
+        """HEAD status of a candidate source URL, 0 on transport failure.
+        No auth headers: release assets are on codeload/objects, where a
+        token-carried redirect is unreliable. Only 404/410 are definitive;
+        403/429 are retried, everything else is left to the gate."""
+        hops = 0
+        for attempt in range(1, 6):
+            t0 = time.monotonic()
+            code, hdrs = 0, {}
+            try:
+                req = urllib.request.Request(url, method="HEAD")
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    code, hdrs = r.status, r.headers
+            except urllib.error.HTTPError as e:
+                code, hdrs = e.code, e.headers or {}
+            except Exception as e:  # noqa: BLE001 - any transport error
+                print(f"::notice::[asset] pkg={pkg} transport error: {e}",
+                      file=sys.stderr)
+            rlrem = hdrs.get("x-ratelimit-remaining", "-")
+            self._stat(f"ASSET\t{pkg}\t{code}\t{url}")
+            if code in (403, 429) and attempt < 5:
+                wait = hdrs.get("retry-after") \
+                    or RETRY_BASE * (1 << (attempt - 1))
+                print(f"::notice::[asset] pkg={pkg} status={code} "
+                      f"retry={attempt} wait={wait}", file=sys.stderr)
+                time.sleep(float(wait))
+            elif code in (301, 302, 303, 307, 308) and hdrs.get("Location") \
+                    and hops < 3:
+                hops += 1
+                url = urllib.parse.urljoin(url, hdrs["Location"])
+            else:
+                if code not in (200, 404, 410):
+                    print(f"::notice::[asset] pkg={pkg} status={code} "
+                          f"inconclusive url={url}", file=sys.stderr)
+                return code
+        return 0
 
     def get(self, pkg, url, headers=()):
         """200 body as text, else None. Retries 403/429 honoring
@@ -285,6 +381,27 @@ def main():
             print(f"::warning::{pkg}: could not resolve latest release of {source}",
                   file=sys.stderr)
             return
+        # Preflight the assets the bump would actually fetch: a new release
+        # can exist while its spec-named tarball does not (levyra-bin 3.2.10
+        # shipped APK/Windows only). Skipping here keeps the gate green and
+        # leaves a log trail instead of failing every package in the run.
+        specs = glob.glob(os.path.join(root, "packages", pkg, "*.spec"))
+        if specs:
+            with open(specs[0]) as f:
+                spec_text = f.read()
+            current = spec_version(spec_text)
+            if current and ver_key(rpm_version(version)) > ver_key(current):
+                urls = versioned_source_urls(spec_text, version, pkg)
+                statuses = [http.head(pkg, url) for url in urls]
+                if missing_asset(statuses):
+                    bad = next(url for url, status in zip(urls, statuses)
+                               if status in (404, 410))
+                    http.note(f"SKIP\t{pkg}\t{version}")
+                    print(f"::warning::[asset-missing] pkg={pkg} "
+                          f"version={version} url={bad} "
+                          f"(no compatible release asset; keeping {current})",
+                          file=sys.stderr)
+                    return
         with open(os.path.join(resolved_dir, pkg), "w") as f:
             f.write(f"latest\t{pkg}\t{version}\n")
 
