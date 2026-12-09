@@ -18,9 +18,6 @@ Obsoletes:      levyra < %{version}-%{release}
 Provides:       levyra = %{version}-%{release}
 License:        GPL-3.0-only
 URL:            https://github.com/LUC4N3X/Levyra-deepsound
-# 3.2.10 ships no Linux RPM asset (APK/Windows only): stay on the last
-# release that does. The pin is enforced by the commit message
-# "autoupdate: override 3.2.10"; drop it when upstream ships Linux again.
 Source0:        %{url}/releases/download/v%{version}/LEVYRA-Linux-%{version}-x64.rpm
 Source1:        %{url}/raw/refs/tags/v%{version}/LICENSE
 
