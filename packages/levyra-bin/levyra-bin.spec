@@ -11,7 +11,7 @@
 %global __requires_exclude_from ^%{_libdir}/levyra/.*$
 
 Name:           levyra-bin
-Version:        3.2.9
+Version:        3.2.10
 Release:        1%{?dist}
 Summary:        Music player with YouTube Music streaming and synced lyrics
 Obsoletes:      levyra < %{version}-%{release}
@@ -103,5 +103,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
 
 %changelog
+* Wed Dec 09 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.2.10-1
+- Update to 3.2.10
+
 * Sun Dec 06 2026 Caio Bruno <cbrunofb@gmail.com> - 3.2.9-1
 - Initial package
