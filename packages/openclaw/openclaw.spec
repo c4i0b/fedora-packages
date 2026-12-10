@@ -1,7 +1,7 @@
 # Same packaging as Fedora rawhide's openclaw (npm tarball, /usr/lib layout):
 # this COPR copy only exists to be newer and to cover stable/EPEL chroots
 Name:           openclaw
-Version:        2026.12.6
+Version:        2026.12.7
 Release:        1%{?dist}
 Summary:        OpenClaw CLI, a personal AI assistant (npm bundle)
 
@@ -75,6 +75,9 @@ HOME=%{_builddir} OPENCLAW_FS_SAFE_NATIVE_MODE=off \
 %{_prefix}/lib/node_modules/openclaw/
 
 %changelog
+* Thu Dec 10 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2026.12.7-1
+- Update to 2026.12.7
+
 * Wed Dec 09 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2026.12.6-1
 - Update to 2026.12.6
 
