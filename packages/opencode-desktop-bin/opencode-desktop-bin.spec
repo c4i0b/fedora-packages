@@ -52,6 +52,8 @@ appdir=%{buildroot}%{_libdir}/opencode-desktop
 install -d "$appdir"
 cp -a opt/OpenCode/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
+# duplicate license notices: canonical copies are shipped at the buildroot root
+rm -f "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html
 
 # Upstream renamed the bundled executable in 2.4 (ai.opencode.desktop ->
 # ai.opencode); take it from the desktop entry so the next rename is free
