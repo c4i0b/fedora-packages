@@ -88,6 +88,8 @@ done
 
 install -pm644 %{SOURCE2} LICENSE
 install -pm644 "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html .
+# appdir keeps unreferenced duplicates of the license files installed above
+rm -f "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
