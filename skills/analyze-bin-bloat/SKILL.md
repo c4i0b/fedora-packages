@@ -67,10 +67,12 @@ shipped means the debug file was never installed.
 - **jpackage/JVM**: `runtime/lib/modules` (jimage) dominates; `ct.sym` is
   javac-only data and removable; multi-OS sqlite-jdbc natives and jlink
   minification are upstream.
-- **Debug symbols**: `.debug_*`/`.symtab` in helper binaries or unstripped
-  Skiko/JVM libs are tier 2 — stripping upstream binaries conflicts with
-  "shipped as-is" and needs per-bump validation. An unused *data* file is tier
-  1; a binary strip is not.
+- **Debug symbols**: never strip the main Electron/native-image ELF or files
+  inside an embedded archive — that corrupts the embedded snapshot (tier 2).
+  A *separate* helper ELF (scrcpy/adb/fastboot, libvulkan) is a valid prune when
+  binutils is already a BuildRequires and repo precedent exists (hydra): measure
+  the real gain by stripping a copy first, and guard the path so drift fails
+  loud. An unused *data* file (`ct.sym`) is tier 1 as well.
 - **Opaque standalone bundles** (Bun/native-image): one ELF with an embedded
   module graph, no `%install` prune. First-run caches outside the RPM are not
   part of `%{SIZE}`; report them separately.
