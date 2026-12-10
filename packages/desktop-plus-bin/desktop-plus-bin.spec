@@ -51,6 +51,8 @@ tar -xzf payload.tgz
 cp -a usr %{buildroot}/
 appdir=%{buildroot}%{_prefix}/lib/desktop-plus
 rm -f "$appdir"/chrome-sandbox
+# Source maps are development leftovers; nothing loads them at runtime
+find "$appdir" -type f -name '*.map' -delete
 # Upstream links libcurl-gnutls (Debian-built Electron); retarget to Fedora's
 find "$appdir" -type f -executable -exec \
   sed -i 's/libcurl-gnutls\.so\.4/libcurl.so.4\x00\x00\x00\x00\x00\x00\x00/g' {} \;
