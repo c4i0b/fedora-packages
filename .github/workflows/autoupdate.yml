@@ -28,6 +28,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          # Delayed `schedule` runs carry a stale GITHUB_SHA (the commit at
+          # queue time), so a late/re-run cycle would work from old code —
+          # the 2026-12-09 run bumped levyra-bin to 3.2.10 from a base
+          # predating the asset-missing preflight; its pushed gate-failure
+          # branch fired the COPR webhook and built the bad spec. Always
+          # work from live main; the ff-only merge still guards a moving
+          # main during the gate.
+          ref: main
       # `bash <script>` instead of direct exec: immune to a lost +x bit.
       # Commits to a local bump/<ts> branch and pushes nothing — the gate
       # runs in-job, then the workflow merges to main (one push = one COPR

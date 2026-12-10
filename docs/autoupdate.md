@@ -37,7 +37,13 @@ event-driven refresh when autoupdate/auto-merge/validate complete).
 - Scheduled multiple times per day (see `autoupdate.yml` for the cron); an
   in-script empty-commit keepalive (only after 45 idle days) defeats
   GitHub's 60-day inactivity rule — do not use keepalive-workflow actions
-  (the popular one is ToS-blocked and breaks workflows).
+  (the popular one is ToS-blocked and breaks workflows). The workflow checks
+  out `ref: main`, never the event SHA: a delayed/re-run `schedule` carries
+  a stale `GITHUB_SHA` (commit at queue time), and replaying it would re-bump
+  releases already fixed on main — a stale 2026-12-09 cycle bumped
+  levyra-bin to 3.2.10 (no Linux asset) and its pushed gate-failure branch
+  fired a red COPR build. The ff-only merge still guards a main that moves
+  during the gate.
 - Renovate was evaluated and rejected — do not reintroduce without
   discussion.
 - One push per bump: the COPR webhook fires on pushes of any ref, so the
