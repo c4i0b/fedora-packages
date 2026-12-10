@@ -38,6 +38,8 @@ You need to copy the ISO/WIM/IMG/VHD(x)/EFI files to the USB drive and boot from
 install -d %{buildroot}/opt/ventoy
 cp -a . %{buildroot}/opt/ventoy/
 rm -f %{buildroot}/opt/ventoy/VentoyGUI.{aarch64,i386,mips64el}
+# TOOLDIR is chosen from uname -m, and ExclusiveArch rules out non-x86_64 hosts
+rm -rf %{buildroot}/opt/ventoy/tool/{aarch64,i386,mips64el}
 
 install -d %{buildroot}%{_bindir}
 for cmd in Ventoy2Disk VentoyWeb VentoyPlugson; do
