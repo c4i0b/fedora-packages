@@ -60,6 +60,11 @@ install -d "$appdir"
 cp -a squashfs-root/. "$appdir"/
 # electron-updater would try to write into the read-only payload
 rm -f "$appdir"/resources/app-update.yml
+# Upstream embeds build sources in the runtime payload: incompressible in the
+# RPM (~40 MiB of download) and dead weight once installed
+rm -rf "$appdir"/resources/remote-desktop-runtime/sources
+# The licensed copy is already shipped once; the payload copy under resources/ stays
+rm -f "$appdir"/LICENSES.chromium.html
 
 # Desktop Exec points at the AppImage AppRun; rewrite to our wrapper and drop
 # AppImage-specific metadata
