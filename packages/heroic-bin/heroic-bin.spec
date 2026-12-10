@@ -73,6 +73,9 @@ done
 
 install -pm644 %{SOURCE2} COPYING
 cp -a opt/Heroic/LICENSE.electron.txt opt/Heroic/LICENSES.chromium.html .
+# Canonical copies are installed as licenses; the bundle copies are
+# unreferenced duplicates (no consumer in the ELF or the asar).
+rm -f "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
