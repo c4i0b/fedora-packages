@@ -64,6 +64,8 @@ strip --strip-unneeded \
   opt/Hydra/resources/hydra-native/libhydra_torrent_bridge.so
 # classic-level prebuilds ship every architecture; keep the x86-64 one
 rm -rf opt/Hydra/resources/app.asar.unpacked/node_modules/classic-level/prebuilds/{linux-arm64,linux-arm,darwin-x64+arm64,android-arm64,android-arm}
+# sharp prebuilds ship glibc and musl variants; Fedora is glibc
+rm -rf opt/Hydra/resources/app.asar.unpacked/node_modules/@img/{sharp-linuxmusl-x64,sharp-libvips-linuxmusl-x64}
 find opt/Hydra/resources/app.asar.unpacked -name '*.node' -o -name '*.so*' \
   | xargs -r strip --strip-unneeded 2>/dev/null || :
 
@@ -75,6 +77,8 @@ appdir=%{buildroot}%{_libdir}/hydra-launcher
 install -d "$appdir"
 cp -a opt/Hydra/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
+# Chromium license is installed as an rpm license file; drop the payload duplicate
+rm -f "$appdir"/LICENSES.chromium.html
 
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/hydralauncher <<EOF
