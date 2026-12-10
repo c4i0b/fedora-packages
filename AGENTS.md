@@ -33,6 +33,9 @@ prefer extending a linked doc over growing this file.
   (`skills/diagnose-copr-failure/SKILL.md`). If the same class of failure
   bites twice, encode it as an invariant in `tools/test.sh`, a template, or
   a one-line comment — fix the class, not the instance.
+- When auditing why a `-bin` payload is heavy, follow the `analyze-bin-bloat`
+  skill (`skills/analyze-bin-bloat/SKILL.md`); pruning must keep the `-bin`
+  policy intact.
 - Specs and templates are written for the next bump, not the current build:
   one `%global` per repeated constant, derive what upstream can change,
   make drift fail loud — see "Fix for the long term" in

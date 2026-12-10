@@ -26,6 +26,8 @@
   Electron apps) or root/hardware build steps (disk images, loop devices).
   State which in a one-line spec comment. If every other distro ships it as
   -bin, that is the signal.
+- For payload size investigations (what is structural vs dead weight, and
+  whether a prune is worth it), follow `skills/analyze-bin-bloat/SKILL.md`.
 
 ## Specs
 
