@@ -52,6 +52,8 @@ appdir=%{buildroot}%{_libdir}/pear-desktop
 install -d "$appdir"
 cp -a "opt/YouTube Music/." "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
+# Both notices ship as license files; the copies inside the payload are unreferenced
+rm -f "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html
 
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/pear-desktop <<EOF
