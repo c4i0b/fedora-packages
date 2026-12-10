@@ -66,6 +66,12 @@ appdir=%{buildroot}%{_libdir}/escrcpy
 install -d "$appdir"
 cp -a "opt/Escrcpy/." "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
+# Separate helper ELFs can lose debug/symtab; the Electron ELF must not be touched
+for p in "$appdir"/resources/extra/linux-*/scrcpy/{scrcpy,adb,fastboot}; do
+  [ -f "$p" ] || exit 1
+  strip --strip-unneeded "$p"
+done
+strip --strip-unneeded "$appdir"/libvulkan.so.1
 
 [ -x "$appdir"/escrcpy ] || { echo "upstream bundle lacks escrcpy (renamed?)" >&2; exit 1; }
 

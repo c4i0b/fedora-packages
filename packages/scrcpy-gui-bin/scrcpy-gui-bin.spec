@@ -60,6 +60,13 @@ appdir=%{buildroot}%{_libdir}/scrcpy-gui
 install -d "$appdir"
 cp -a "opt/Scrcpy GUI/." "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
+# Separate helper ELFs can lose debug/symtab; the Electron ELF must not be touched
+for f in scrcpy adb; do
+  p="$appdir"/resources/scrcpy/$f
+  [ -f "$p" ] || exit 1
+  strip --strip-unneeded "$p"
+done
+strip --strip-unneeded "$appdir"/libvulkan.so.1
 
 [ -x "$appdir"/scrcpy-gui ] || { echo "upstream bundle lacks scrcpy-gui (renamed?)" >&2; exit 1; }
 
