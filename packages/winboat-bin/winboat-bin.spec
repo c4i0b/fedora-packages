@@ -52,6 +52,18 @@ install -d "$appdir"
 cp -a opt/winboat/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
 
+# node-gyp-build only ever selects the host tuple, so keep just the linux-x64
+# native prebuilds; libusb's C sources/docs are build-time only
+for mod in usb argon2; do
+  preb="$appdir"/resources/app.asar.unpacked/node_modules/$mod/prebuilds
+  if [ -d "$preb" ]; then
+    # fail loud if upstream changes the layout before we delete everything else
+    [ -d "$preb/linux-x64" ] || exit 1
+    find "$preb" -mindepth 1 -maxdepth 1 ! -name linux-x64 -exec rm -rf {} +
+  fi
+done
+rm -rf "$appdir"/resources/app.asar.unpacked/node_modules/usb/libusb
+
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/winboat <<EOF
 #!/bin/sh
