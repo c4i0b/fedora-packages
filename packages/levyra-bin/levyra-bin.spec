@@ -67,6 +67,9 @@ appdir=%{buildroot}%{_libdir}/levyra
 install -d "$appdir"
 cp -a opt/levyra/. "$appdir"/
 
+# javac-only symbol data; no app jar or launcher references it
+rm -f "$appdir/lib/runtime/lib/ct.sym"
+
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/levyra <<EOF
 #!/bin/sh
