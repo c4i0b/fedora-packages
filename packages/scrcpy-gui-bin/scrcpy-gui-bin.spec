@@ -85,6 +85,9 @@ install -pm644 "$appdir"/resources/scrcpy/LICENSE LICENSE.scrcpy
 install -pm644 "$appdir"/resources/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
 install -pm644 "$appdir"/LICENSE.electron.txt .
 install -pm644 "$appdir"/LICENSES.chromium.html .
+# Chromium license is shipped as a license file; the unreferenced payload copy
+# just duplicates it
+rm -f "$appdir"/LICENSES.chromium.html
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
