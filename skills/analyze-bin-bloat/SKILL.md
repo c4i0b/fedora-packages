@@ -23,11 +23,18 @@ Prefer `find -type f` over `rpm -ql | xargs ls -l`: when the file list includes
 directories, `ls` dumps their contents and the same sizes appear twice.
 
 Report **disk and download separately**. The RPM payload is compressed, so
-they diverge: to estimate a candidate's download contribution, measure its
-compressed size (`gzip -1 -c "$f" | wc -c`, or zstd). Text, JS and HTML shrink
-3–5x; already-compressed inputs (`.tar.gz`, `.zip`, most media/WASM) cost their
-full size in download. A ~3x installed/download ratio just means the bundle is
-stored uncompressed.
+they diverge. Read the real compressor when an upstream RPM is available:
+`rpm -qp --qf '%{PAYLOADCOMPRESSOR} %{PAYLOADFLAGS}' FILE.rpm`. Proxy with
+`zstd -19 -c` (Fedora) or `xz -6 -c` (upstream xz); `gzip -1` is only a quick
+upper bound and overestimates savings on repetitive text — a 5 MiB HTML
+license cost ~0.16 MiB under zstd but ~1 MiB under gzip in one audit. Already
+compressed inputs (`.tar.gz`, `.zip`, most media/WASM) cost their full size in
+download. A ~3x installed/download ratio just means the bundle is stored
+uncompressed. Label download deltas ESTIMATE unless measured from a built RPM.
+
+Check link counts before claiming a duplicate costs disk: `stat -c '%h %i'`.
+AppImage payloads often hardlink a license to the canonical copy — removing one
+path changes RPM size accounting but frees no real space.
 
 ## 2. Bucket every large item
 
@@ -41,6 +48,36 @@ stored uncompressed.
 Check debug symbols before blaming them: a `.gnu_debuglink` whose target is not
 shipped means the debug file was never installed.
 
+### Recurring patterns by stack
+
+- **Electron from an upstream RPM/deb/AppImage**: runtime ELF ~200–225 MiB,
+  Chromium locales ~46 MiB, `LICENSES.chromium.html` ~5–20 MiB, ICU/pak data.
+  Locales and asar internals are tier 2/3; a *loose* duplicate notice in the
+  payload is tier 1 when a canonical `%license` copy exists and grep finds no
+  reference. The same notice may be hardlinked — check inodes first.
+- **Platform variants**: `node-gyp-build` tuple dispatch (`linux-x64` vs musl),
+  Sharp/argon2/usb prebuilds, `tool/<arch>` trees, Win/Mac `.dll`/`.node` inside
+  jars and asars. On a glibc/x86_64-only package, unreachable variants are tier
+  1; keep the host variant and the musl one when the selector is dynamic and
+  the cost is small. Variants buried inside an archive are tier 2.
+- **Development leftovers**: source maps, `.ts`/`.d.ts`, docs/changelogs and
+  examples. Loose files with no runtime consumer are tier 1 (grep for both the
+  `sourceMappingURL` comment and any read/open call); anything inside an opaque
+  archive is tier 2.
+- **jpackage/JVM**: `runtime/lib/modules` (jimage) dominates; `ct.sym` is
+  javac-only data and removable; multi-OS sqlite-jdbc natives and jlink
+  minification are upstream.
+- **Debug symbols**: `.debug_*`/`.symtab` in helper binaries or unstripped
+  Skiko/JVM libs are tier 2 — stripping upstream binaries conflicts with
+  "shipped as-is" and needs per-bump validation. An unused *data* file is tier
+  1; a binary strip is not.
+- **Opaque standalone bundles** (Bun/native-image): one ELF with an embedded
+  module graph, no `%install` prune. First-run caches outside the RPM are not
+  part of `%{SIZE}`; report them separately.
+- **Provenance files** (`source-manifest.json`, checksum manifests) are not
+  dead weight. Cached local sources often lag the spec version: mark those
+  numbers ESTIMATE and check for drift before trusting a path list.
+
 ## 3. Tiers and the worth-it call
 
 | Tier | Action | Gain | Risk | Do it here? |
@@ -53,7 +90,9 @@ The floor is runtime core + app archive + one license. Going below it means
 rebuilding the runtime or changing framework — not a `-bin` decision.
 
 Rule of thumb: if the gain requires a new build-time tool or removes a feature,
-do not do it in this repo.
+do not do it in this repo. A plain `rm` of a known path is fine if upstream
+removing it later just makes the line a harmless no-op; seds and glob-based
+workarounds need a `grep -q … || exit 1` guard so drift fails loud.
 
 ## 4. Safety checks before deleting
 
