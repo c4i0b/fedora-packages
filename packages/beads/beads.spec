@@ -5,6 +5,9 @@ Version:        1.4.0
 
 %bcond_with check
 
+# toolchain fetched via GOTOOLCHAIN=auto yields no debuginfo
+%global debug_package %{nil}
+
 Name:           beads
 Release:        1%{?dist}
 Summary:        Memory upgrade for your coding agent
@@ -34,6 +37,8 @@ tar -xf %{S:1}
 
 %build
 %global gomodulesmode GO111MODULE=on
+# f43/f44 ship go 1.26 while go.mod requires 1.27; fetch the toolchain at build time (network is on)
+export GOTOOLCHAIN=auto
 # Embedded Dolt backend requires CGO
 CGO_ENABLED=1 %gobuild -o %{gobuilddir}/bin/bd %{goipath}/cmd/bd
 
