@@ -1,5 +1,5 @@
 Name:           faugus-launcher
-Version:        2.6.3
+Version:        2.6.4
 Release:        1%{?dist}
 Summary:        A simple and lightweight app for running Windows games using UMU-Launcher
 
@@ -53,6 +53,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_metainfodir}/io.github.Faugus.faugus-launcher.metainfo.xml
 
 %changelog
+* Fri Dec 11 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.4-1
+- Update to 2.6.4
+
 * Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.3-1
 - Update to 2.6.3
 
