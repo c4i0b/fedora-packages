@@ -157,6 +157,14 @@ check_spec() {
     echo "FAIL: $name: uses %goprep/%go_vendor_license without BuildRequires: go-vendor-tools"
     fail=1
   fi
+  # A fetched Go toolchain is not annobin-instrumented: debuginfo processing
+  # aborts on an empty debugsource list, so GOTOOLCHAIN=auto always pairs with
+  # a nil debug_package (docs/packaging/go.md)
+  if grep -q 'GOTOOLCHAIN=auto' "$spec" \
+     && ! grep -q '^%global debug_package %{nil}' "$spec"; then
+    echo "FAIL: $name: GOTOOLCHAIN=auto without %global debug_package %{nil}"
+    fail=1
+  fi
   if grep -q '^%cargo_' "$spec" && ! grep -q '^BuildRequires:.*cargo-rpm-macros' "$spec"; then
     echo "FAIL: $name: uses %cargo_* without BuildRequires: cargo-rpm-macros"
     fail=1
