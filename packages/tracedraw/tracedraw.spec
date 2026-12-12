@@ -1,5 +1,5 @@
 Name:           tracedraw
-Version:        0.60.0
+Version:        0.60.1
 Release:        1%{?dist}
 Summary:        Vector illustration, page layout and print editor
 
@@ -99,6 +99,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/tracedraw.desktop
 %{_datadir}/icons/hicolor/*/apps/tracedraw.png
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.60.1-1
+- Update to 0.60.1
+
 * Fri Dec 11 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.60.0-1
 - Update to 0.60.0
 
