@@ -7,7 +7,7 @@
 %global _missing_build_ids_terminate_build 0
 
 Name:           pi-coding-agent
-Version:        1.9.1
+Version:        1.10.0
 Release:        1%{?dist}
 Summary:        Minimal, extensible coding agent CLI (npm bundle)
 
@@ -112,6 +112,9 @@ fi
 %{_prefix}/lib/node_modules/%{name}/
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.10.0-1
+- Update to 1.10.0
+
 * Fri Dec 11 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.9.1-1
 - Update to 1.9.1
 
