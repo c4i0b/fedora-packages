@@ -1,5 +1,5 @@
 Name:           solidcraft
-Version:        0.60.2
+Version:        0.61.0
 Release:        1%{?dist}
 Summary:        Parametric 3D CAD application with sketches, features and assemblies
 
@@ -90,6 +90,9 @@ target/release/%{name}-cli --help >/dev/null
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.61.0-1
+- Update to 0.61.0
+
 * Fri Dec 11 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.60.2-1
 - Update to 0.60.2
 
