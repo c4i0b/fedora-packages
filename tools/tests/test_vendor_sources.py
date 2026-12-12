@@ -97,6 +97,24 @@ class CargoRoot(unittest.TestCase):
         self.assertEqual(vs.cargo_root(self.root),
                          self.root / "apps" / "launcher" / "src-tauri")
 
+    def test_manifest_path_wins_over_shallower_app(self):
+        # quiver-launcher 4.3 shape: apps/installer is shallower, but the
+        # spec builds apps/launcher/src-tauri
+        self.write("apps/installer/Cargo.toml")
+        self.write("apps/installer/Cargo.lock")
+        self.write("apps/launcher/src-tauri/Cargo.toml")
+        self.write("apps/launcher/src-tauri/Cargo.lock")
+        spec = ("%build\n    --manifest-path apps/launcher/src-tauri/Cargo.toml \\\n")
+        self.assertEqual(vs.cargo_root(self.root, spec),
+                         self.root / "apps" / "launcher" / "src-tauri")
+
+    def test_missing_manifest_path_falls_back(self):
+        self.write("apps/installer/Cargo.toml")
+        self.write("apps/installer/Cargo.lock")
+        spec = "--manifest-path apps/gone/Cargo.toml"
+        self.assertEqual(vs.cargo_root(self.root, spec),
+                         self.root / "apps" / "installer")
+
     def test_lockless_manifest_is_ignored(self):
         # a nested manifest without a lock beside it is not a vendorable root
         self.write("apps/launcher/src-tauri/Cargo.toml")

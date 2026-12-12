@@ -26,6 +26,10 @@ CARGO = re.compile(r"^%cargo_prep", re.M)
 # spec comment: `# cargo-update: -p <crate>` — stale lock pins bumped at
 # vendor time so the fresh crate lands in vendor.tar.zst (E0282 class)
 CARGO_UPDATE = re.compile(r"^#\s*cargo-update:\s*(.+?)\s*$", re.M)
+# the crate the spec actually builds; wins over the depth heuristic when a
+# tree ships several apps with their own lock (quiver-launcher: apps/installer
+# is shallower but apps/launcher/src-tauri is the one %build compiles)
+CARGO_MANIFEST = re.compile(r"--manifest-path\s+(\S*?Cargo\.toml)")
 ZIGSRC = re.compile(r"^Source[0-9]*:.*zig-pkg\.tar", re.M)
 ZON_RE = re.compile(
     r'\.url\s*=\s*"((?:git\+)?https://[^"]+)",\s*\n\s*\.hash\s*=\s*"([^"]+)"')
@@ -1101,12 +1105,18 @@ def vendor_go(spec):
     return matches[0].name if matches else ""
 
 
-def cargo_root(d):
-    """The crate/workspace root under an extracted tree: the tree root
-    itself, a direct child (openai/codex keeps the workspace in codex-rs/),
-    or the shallowest nested manifest+lock pair (tgeorgiadis/quiver-launcher
-    4: apps/launcher/src-tauri). Falls back to the root so cargo vendor
-    fails loudly on manifest-less trees."""
+def cargo_root(d, spec_text=""):
+    """The crate/workspace root under an extracted tree: the manifest the
+    spec's `--manifest-path` names, the tree root itself, a direct child
+    (openai/codex keeps the workspace in codex-rs/), or the shallowest nested
+    manifest+lock pair (tgeorgiadis/quiver-launcher 4: apps/launcher/src-tauri).
+    Falls back to the root so cargo vendor fails loudly on manifest-less
+    trees."""
+    m = CARGO_MANIFEST.search(spec_text)
+    if m:
+        manifest = (d / m.group(1)).resolve()
+        if manifest.is_file():
+            return manifest.parent
     if (d / "Cargo.toml").is_file():
         return d
     for sub in sorted(d.iterdir()):
@@ -1137,7 +1147,7 @@ def vendor_cargo(spec, spec_text):
         fetch_zig_closure(d, spec, spec_text)
     # the workspace may live in a subdirectory or nested deeper (see
     # cargo_root)
-    ws = cargo_root(d).resolve()
+    ws = cargo_root(d, spec_text).resolve()
     for upd in CARGO_UPDATE.findall(spec_text):
         subprocess.run(["cargo", "update"] + upd.split(), cwd=ws, check=True)
         changed = True
