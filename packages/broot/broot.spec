@@ -1,5 +1,5 @@
 Name:           broot
-Version:        1.62.0
+Version:        1.63.0
 Release:        1%{?dist}
 Summary:        Interactive tree file manager with fuzzy search and previews
 
@@ -40,6 +40,9 @@ install -Dpm644 br.fish %{buildroot}%{_datadir}/fish/vendor_functions.d/br.fish
 %{_datadir}/fish/vendor_functions.d/br.fish
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.63.0-1
+- Update to 1.63.0
+
 * Sun Nov 01 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.62.0-1
 - Update to 1.62.0
 
