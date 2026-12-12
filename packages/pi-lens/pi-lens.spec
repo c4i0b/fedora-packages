@@ -17,7 +17,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           pi-lens
-Version:        4.6.0
+Version:        4.6.1
 Release:        1%{?dist}
 Summary:        Real-time code feedback for the pi coding agent (LSP, linters, analysis)
 
@@ -86,6 +86,9 @@ echo "    pi install %{extdir}"
 %{extdir}
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.6.1-1
+- Update to 4.6.1
+
 * Tue Dec 08 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.6.0-1
 - Update to 4.6.0
 
