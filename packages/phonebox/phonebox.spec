@@ -1,5 +1,5 @@
 Name:           phonebox
-Version:        0.11.1
+Version:        0.11.3
 Release:        1%{?dist}
 Summary:        Desktop agent that turns an old Android phone into a desk panel and touch control deck
 
@@ -115,6 +115,9 @@ EOF
 %{userunitdir}/phonebox.service
 
 %changelog
+* Mon Dec 14 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.11.3-1
+- Update to 0.11.3
+
 * Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.11.1-1
 - Update to 0.11.1
 
