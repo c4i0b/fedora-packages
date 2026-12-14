@@ -1,5 +1,5 @@
 Name:           oxker
-Version:        0.13.4
+Version:        0.14.0
 Release:        1%{?dist}
 Summary:        TUI to view and control docker containers
 
@@ -38,5 +38,8 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 %{_bindir}/oxker
 
 %changelog
+* Mon Dec 14 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.14.0-1
+- Update to 0.14.0
+
 * Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 0.13.4-1
 - Initial package
