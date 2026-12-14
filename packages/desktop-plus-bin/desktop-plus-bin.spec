@@ -10,7 +10,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           desktop-plus-bin
-Version:        3.7.2.0
+Version:        4.0.0.0
 Release:        1%{?dist}
 Summary:        A GitHub Desktop fork with advanced functionality and improvements
 Obsoletes:      desktop-plus
@@ -82,6 +82,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
 
 %changelog
+* Mon Dec 14 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.0.0.0-1
+- Update to 4.0.0.0
+
 * Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.7.2.0-1
 - Update to 3.7.2.0
 
