@@ -169,6 +169,17 @@ check_spec() {
     echo "FAIL: $name: uses %cargo_* without BuildRequires: cargo-rpm-macros"
     fail=1
   fi
+  # vendor-time manifest patches are read from the package dir and shipped as
+  # Sources: a missing file or Source would only surface during make_srpm
+  local patch_rel
+  while read -r patch_rel; do
+    [ -n "$patch_rel" ] || continue
+    [ -f "$(dirname "$spec")/$patch_rel" ] \
+      || { echo "FAIL: $name: cargo-patch '$patch_rel' missing next to spec"; fail=1; }
+    awk -v p="$patch_rel" '$1 ~ /^Source[0-9]+:$/ && $2 == p { found=1 } END { exit !found }' "$spec" \
+      || { echo "FAIL: $name: cargo-patch '$patch_rel' not declared as a Source"; fail=1; }
+  done < <(grep -oE '^#[[:space:]]*cargo-patch:[[:space:]]*[^[:space:]]+' "$spec" \
+           | sed -E 's/^#[[:space:]]*cargo-patch:[[:space:]]*//')
   # cc-rs selects g++ for C++ deps, and mock's buildroot ships gcc but not
   # g++ (wordcraft's harfbuzz-subset-sys): a Rust spec that already needs gcc
   # for native code must list gcc-c++ too. Pure-Rust specs stay lean.

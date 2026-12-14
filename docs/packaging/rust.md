@@ -59,6 +59,18 @@
   config the cargo_prep macro writes; vendor-sources.py ships them inside
   vendor.tar.zst as `git-sources.conf` — `cat` it onto `.cargo/config.toml`
   in %prep.
+- A crate imports a module behind a feature nothing in the graph enables
+  (lightcraft 0.23.0: `ui-egui` uses `craft::automation::ui` while craft's
+  `automation-agents` forwards only `agents`): request the feature on the
+  **consumer edge**, never the workspace pin — a pin's extra features only
+  reach members inheriting it (`crates/mcp`), outside a `-p <crate>` graph.
+  Apply the manifest edit at **vendor time** via `# cargo-patch: <file>` (a
+  patch next to the spec): vendor-sources.py applies it before `cargo
+  vendor`, so the closure and lock entry land in the SRPM and Source0 is
+  repacked. A build-time sed instead leaves the closure out of
+  vendor.tar.zst and cargo --offline dies on the git source (`failed to
+  load source for dependency …`). Guard in %prep that Source0 carries the
+  edit; drop patch and guard once upstream forwards the feature.
 - A git crate that lives in a repo subdirectory can reference files above
   its package root (`harfbuzz-subset-sys` at `rust/` compiles
   `../../src/harfbuzz-subset.cc`); `cargo vendor` flattens the package, so

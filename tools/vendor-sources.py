@@ -26,6 +26,10 @@ CARGO = re.compile(r"^%cargo_prep", re.M)
 # spec comment: `# cargo-update: -p <crate>` — stale lock pins bumped at
 # vendor time so the fresh crate lands in vendor.tar.zst (E0282 class)
 CARGO_UPDATE = re.compile(r"^#\s*cargo-update:\s*(.+?)\s*$", re.M)
+# spec comment: `# cargo-patch: <file>` — a patch next to the spec applied
+# before vendoring, for a build-time manifest edit whose dependency closure
+# must land in vendor.tar.zst (Source0 gets repacked with the new lock entry)
+CARGO_PATCH = re.compile(r"^#\s*cargo-patch:\s*(\S+)\s*$", re.M)
 # the crate the spec actually builds; wins over the depth heuristic when a
 # tree ships several apps with their own lock (quiver-launcher: apps/installer
 # is shallower but apps/launcher/src-tauri is the one %build compiles)
@@ -1130,6 +1134,34 @@ def cargo_root(d, spec_text=""):
     return pairs[0] if pairs else d
 
 
+def apply_cargo_patches(ws, spec, spec_text):
+    """Apply the spec's `# cargo-patch: <file>` manifests before vendoring.
+    A previously repacked Source0 may already carry the edit: accept that
+    only when the reverse dry-run confirms it, so a stale/broken patch still
+    fails loud instead of silently producing a vendor tree the build cannot
+    resolve offline. True when anything was applied (or found present)."""
+    applied = False
+    for rel in CARGO_PATCH.findall(spec_text):
+        pf = Path(rel)
+        if not pf.is_absolute():
+            pf = spec.parent / pf
+        if not pf.is_file():
+            die(f"cargo-patch: {rel} not found next to the spec")
+        r = subprocess.run(["patch", "-p1", "-N", "-i", str(pf)],
+                           cwd=ws, capture_output=True, text=True)
+        if r.returncode != 0:
+            rev = subprocess.run(["patch", "-p1", "-R", "--dry-run", "-i", str(pf)],
+                                 cwd=ws, capture_output=True, text=True)
+            if rev.returncode != 0:
+                sys.stderr.write(r.stdout + r.stderr)
+                die(f"cargo-patch: {rel} did not apply")
+            log(f"cargo-patch: {rel} already present in Source0")
+        else:
+            log(f"cargo-patch: applied {rel}")
+        applied = True
+    return applied
+
+
 def vendor_cargo(spec, spec_text):
     if shutil.which("cargo") is None:
         dnf_install(["cargo", "rust-packaging"])
@@ -1148,6 +1180,8 @@ def vendor_cargo(spec, spec_text):
     # the workspace may live in a subdirectory or nested deeper (see
     # cargo_root)
     ws = cargo_root(d, spec_text).resolve()
+    if apply_cargo_patches(ws, spec, spec_text):
+        changed = True
     for upd in CARGO_UPDATE.findall(spec_text):
         subprocess.run(["cargo", "update"] + upd.split(), cwd=ws, check=True)
         changed = True
@@ -1251,6 +1285,14 @@ def vendor_fingerprint(spec, script):
             h.update(p.read_bytes())
         except OSError:
             pass
+    # patch inputs next to the spec change the vendor archive without
+    # changing the spec bytes
+    for rel in CARGO_PATCH.findall(spec.read_text(errors="replace")):
+        pp = Path(rel) if Path(rel).is_absolute() else spec.parent / rel
+        try:
+            h.update(pp.read_bytes())
+        except OSError:
+            h.update(rel.encode())
     paths = sorted(
         p for p in list(Path(".").glob("*")) + list(Path(".").glob("*/*"))
         if p.is_file() and _is_source_archive(p) and not _is_vendor_archive(p))

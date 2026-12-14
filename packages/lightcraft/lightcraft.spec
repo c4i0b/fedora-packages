@@ -1,5 +1,5 @@
 Name:           lightcraft
-Version:        0.22.0
+Version:        0.23.0
 Release:        1%{?dist}
 Summary:        Non-destructive photo library and raw developer
 
@@ -7,6 +7,15 @@ License:        MIT OR Apache-2.0
 URL:            https://github.com/storytold/lightcraft
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
+Source2:        ui-feature.patch
+# 0.23.0's ui-egui imports craft::automation::ui, but craft's
+# automation-agents forwards only "agents" to craft-automation. The workspace
+# pin's features never reach the "-p lightcraft" graph, so request "ui" on the
+# consumer edge. vendor-sources.py applies this before cargo vendor (a build-
+# time edit leaves the feature's closure out of vendor.tar.zst and cargo then
+# dies offline on the craft-libs git source); Source0 is repacked with the
+# matching lock entry, so the prep section only has to guard the result.
+# cargo-patch: ui-feature.patch
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
@@ -48,6 +57,11 @@ metadata so originals are never modified.
 # git-sourced crates (craft-libs) need the source replacements cargo vendor
 # printed; the prep macro only rewrites crates-io
 cat vendor-deps/git-sources.conf >> .cargo/config.toml
+# Fail loud instead of compiling without the feature: ui-feature.patch must
+# already be baked into Source0 by vendor time (see the cargo-patch comment).
+grep -q '^craft-automation = { workspace = true, features = \["ui"\] }$' crates/ui-egui/Cargo.toml \
+    || { echo "error: ui-feature.patch missing from Source0; re-run vendoring" >&2
+         exit 1; }
 %if 0%{?fedora} == 43
 # F43's rustc pairs a pre-LLVM-19 backend with a newer stdarch: any use of
 # the avx512 VNNI dpbusd intrinsics (512- and 256-bit) dies with "intrinsic
@@ -210,6 +224,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Mon Dec 14 2026 Caio Bruno <cbrunofb@gmail.com> - 0.23.0-1
+- Update to 0.23.0
+
 * Sun Nov 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.22.0-1
 - Update to 0.22.0
 
