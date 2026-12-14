@@ -26,9 +26,9 @@ Packages are built from source whenever practical: vendored at SRPM time for Go/
 
 | package | chroots | build |
 |---|---|---|
-| lightcraft | fedora 44: 0.22.0 → 0.23.0 | [#11487401](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11487401/) |
+| lightcraft | fedora 43: 0.22.0 → 0.23.0<br>fedora 44: 0.22.0 → 0.23.0<br>fedora 45: 0.22.0 → 0.23.0<br>fedora rawhide: 0.22.0 → 0.23.0<br>epel 10: 0.22.0 → 0.23.0 | [#11487852](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11487852/) |
 
-*Updated 2026-12-14 13:53 UTC*
+*Updated 2026-12-14 14:39 UTC*
 <!-- build-status end -->
 
 ## Per-package build
