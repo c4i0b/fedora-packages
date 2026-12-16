@@ -1,5 +1,5 @@
 Name:           mailcraft
-Version:        0.45.0
+Version:        0.46.0
 Release:        1%{?dist}
 Summary:        Local-first email client with IMAP, SMTP and offline search
 
@@ -120,5 +120,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/file-manager/actions/*.desktop
 
 %changelog
+* Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.46.0-1
+- Update to 0.46.0
+
 * Mon Dec 07 2026 Caio Bruno <cbrunofb@gmail.com> - 0.45.0-1
 - Initial package
