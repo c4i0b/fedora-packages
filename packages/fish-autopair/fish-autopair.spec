@@ -1,5 +1,5 @@
 Name:           fish-autopair
-Version:        1.0.4
+Version:        2.0.0
 Release:        1%{?dist}
 Summary:        Automatic insertion of matching brackets and quotes for the fish shell
 BuildArch:      noarch
@@ -44,5 +44,8 @@ done
 %{_datadir}/fish/vendor_functions.d/*.fish
 
 %changelog
+* Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.0.0-1
+- Update to 2.0.0
+
 * Sat Oct 17 2026 Caio Bruno <cbrunofb@gmail.com> - 1.0.4-1
 - Initial package
