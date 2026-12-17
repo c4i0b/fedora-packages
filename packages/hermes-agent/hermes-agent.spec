@@ -16,7 +16,7 @@
 %endif
 
 Name:           hermes-agent
-Version:        1.0.5
+Version:        1.0.6
 Release:        1%{?dist}
 Summary:        The self-improving AI agent by Nous Research
 
@@ -94,6 +94,9 @@ HOME="%{_builddir}/home" %{buildroot}%{_libdir}/%{name}/bin/python \
 %{_datadir}/%{name}/
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.6-1
+- Update to 1.0.6
+
 * Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.5-1
 - Update to 1.0.5
 
