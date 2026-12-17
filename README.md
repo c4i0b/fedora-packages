@@ -14,11 +14,11 @@ Packages are built from source whenever practical: vendored at SRPM time for Go/
 
 <!-- chroot-badges begin -->
 [![packages](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Fpackages.json%3Fv%3Dd3415ce9%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/packages/)
-[![fedora 43](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-43.json%3Fv%3Dad636596%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
-[![fedora 44](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-44.json%3Fv%3Ddf8752c6%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
-[![fedora 45](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-45.json%3Fv%3D3aa18f1a%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
-[![fedora rawhide](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-rawhide.json%3Fv%3D58d717f2%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
-[![epel 10](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Fepel-10.json%3Fv%3Dc0db9ba5%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
+[![fedora 43](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-43.json%3Fv%3D035818b6%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
+[![fedora 44](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-44.json%3Fv%3Db9fe273d%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
+[![fedora 45](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-45.json%3Fv%3Dc90e7fdc%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
+[![fedora rawhide](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Ffedora-rawhide.json%3Fv%3D05500a7a%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
+[![epel 10](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fc4i0b%2Ffedora-packages%2Fmain%2Fbadges%2Fepel-10.json%3Fv%3D7e63b07b%2Er2)](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/monitor/)
 <!-- chroot-badges end -->
 
 <!-- build-status begin -->
@@ -26,11 +26,9 @@ Packages are built from source whenever practical: vendored at SRPM time for Go/
 
 | package | chroots | build |
 |---|---|---|
-| fish-autopair | fedora 43: 1.0.4 → 2.1.0<br>fedora 44: 1.0.4 → 2.1.0<br>fedora 45: 1.0.4 → 2.1.0<br>fedora rawhide: 1.0.4 → 2.1.0<br>epel 10: 1.0.4 → 2.1.0 | [#11517706](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11517706/) |
-| opencode | fedora 43: 2.5.1 → 2.6.1<br>fedora 44: 2.5.1 → 2.6.1<br>fedora 45: 2.5.1 → 2.6.1<br>fedora rawhide: 2.5.1 → 2.6.1<br>epel 10: 2.5.1 → 2.6.1 | [#11539993](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11539993/) |
-| opencode-desktop-bin | fedora 43: 2.5.1 → 2.6.1<br>fedora 44: 2.5.1 → 2.6.1 | [#11539997](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11539997/) |
+| opencode-desktop-bin | fedora 43: 2.5.1 → 2.6.1<br>fedora 44: 2.5.1 → 2.6.1<br>fedora 45: 2.5.1 → 2.6.1<br>fedora rawhide: 2.5.1 → 2.6.1<br>epel 10: 2.5.1 → 2.6.1 | [#11541973](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11541973/) |
 
-*Updated 2026-12-17 16:39 UTC*
+*Updated 2026-12-17 19:18 UTC*
 <!-- build-status end -->
 
 ## Per-package build
