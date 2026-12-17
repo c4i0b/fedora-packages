@@ -3,7 +3,7 @@
 # so the payload is plain JavaScript with no native addons and no build-time
 # npm install — noarch.
 Name:           devcontainers-cli
-Version:        0.92.0
+Version:        0.93.0
 Release:        1%{?dist}
 Summary:        Reference CLI for building and running Development Containers
 
@@ -92,6 +92,9 @@ HOME=%{_builddir} %{_bindir}/node-%{node_major} devcontainer.js --get-yargs-comp
 %{_prefix}/lib/node_modules/%{name}/
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.93.0-1
+- Update to 0.93.0
+
 * Fri Dec 04 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.92.0-1
 - Update to 0.92.0
 
