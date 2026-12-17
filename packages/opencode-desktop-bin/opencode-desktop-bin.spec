@@ -10,7 +10,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           opencode-desktop-bin
-Version:        2.6.1
+Version:        2.6.3
 Release:        1%{?dist}
 Summary:        Desktop app for OpenCode, the open source AI coding agent (Electron)
 Obsoletes:      opencode-desktop
@@ -114,6 +114,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.3-1
+- Update to 2.6.3
+
 * Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.1-1
 - Update to 2.6.1
 
