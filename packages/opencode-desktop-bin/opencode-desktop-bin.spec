@@ -28,7 +28,8 @@ Requires:       nss
 Requires:       libsecret
 Requires:       alsa-lib
 Requires:       libXScrnSaver
-Recommends:     opencode
+# 2.6.1's bundled launcher is a symlink into the CLI package
+Requires:       opencode
 
 %description
 Official desktop application (beta) for OpenCode, the open source AI coding
@@ -52,16 +53,19 @@ appdir=%{buildroot}%{_libdir}/opencode-desktop
 install -d "$appdir"
 cp -a opt/OpenCode/. "$appdir"/
 rm -f "$appdir"/resources/app-update.yml
-# duplicate license notices: canonical copies are shipped at the buildroot root
+# duplicate license notices: the canonical copies are shipped alongside the
+# wrapper below when upstream provides them
 rm -f "$appdir"/LICENSE.electron.txt "$appdir"/LICENSES.chromium.html
 
-# Upstream renamed the bundled executable in 2.4 (ai.opencode.desktop ->
-# ai.opencode); take it from the desktop entry so the next rename is free
-appbin="$(sed -n 's|^Exec=/opt/OpenCode/\([^ "]*\).*|\1|p' usr/share/applications/*.desktop | head -n1)"
-if [ -z "$appbin" ] || [ ! -x "opt/OpenCode/$appbin" ]; then
-  echo "cannot resolve the bundled executable from upstream desktop entries" >&2
+# Upstream's desktop Exec points at the CLI since 2.6.1, so derive the
+# launcher from the bundle itself: one top-level executable, whatever its
+# name (a regular file or a symlink into the CLI). Fail loud if that changes.
+appbins="$(find opt/OpenCode -maxdepth 1 -mindepth 1 \( -type f -o -type l \) -perm /111 -printf '%f\n')"
+if [ "$(printf '%s\n' "$appbins" | sed '/^$/d' | wc -l)" -ne 1 ]; then
+  echo "cannot resolve the bundled executable (found: ${appbins:-none})" >&2
   exit 1
 fi
+appbin="$appbins"
 
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/opencode-desktop <<EOF
@@ -70,8 +74,8 @@ exec %{_libdir}/opencode-desktop/$appbin "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/opencode-desktop
 
-# Upstream desktop Exec points into the bundle; rewrite to our wrapper and
-# keep upstream's file names (they follow the app id)
+# Point upstream's desktop entries at our wrapper; keep their file names
+# (they follow the app id and changed in the past)
 for desktop in usr/share/applications/*.desktop; do
   sed -i 's|^Exec=.*|Exec=opencode-desktop %U|' "$desktop"
   install -Dpm644 "$desktop" "%{buildroot}%{_datadir}/applications/${desktop##*/}"
@@ -81,23 +85,32 @@ for png in usr/share/icons/hicolor/*/apps/*.png; do
   install -Dpm644 "$png" "%{buildroot}%{_datadir}/icons/hicolor/${png#*hicolor/}"
 done
 
-# Upstream-shipped metainfo; validated upstream, not gated here
-install -Dpm644 usr/share/metainfo/ai.opencode.desktop.metainfo.xml \
-  %{buildroot}%{_datadir}/metainfo/ai.opencode.desktop.metainfo.xml
+# Upstream churns optional payload metadata: ship what is present so a
+# rename/removal/reintroduction needs no spec change
+filelist=%{_builddir}/%{name}-files.txt
+: > "$filelist"
+for meta in usr/share/metainfo/*.metainfo.xml; do
+  [ -f "$meta" ] || continue
+  install -Dpm644 "$meta" "%{buildroot}%{_datadir}/metainfo/${meta##*/}"
+  echo "%{_datadir}/metainfo/${meta##*/}" >> "$filelist"
+done
+for lic in LICENSE.electron.txt LICENSES.chromium.html; do
+  [ -f "opt/OpenCode/$lic" ] || continue
+  install -Dpm644 "opt/OpenCode/$lic" "%{buildroot}%{_datadir}/licenses/%{name}/$lic"
+  echo "%{_datadir}/licenses/%{name}/$lic" >> "$filelist"
+done
 
 install -pm644 %{SOURCE2} LICENSE
-cp -a opt/OpenCode/LICENSE.electron.txt opt/OpenCode/LICENSES.chromium.html .
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
-%files
-%license LICENSE LICENSE.electron.txt LICENSES.chromium.html
+%files -f %{_builddir}/%{name}-files.txt
+%license LICENSE
 %{_bindir}/opencode-desktop
 %{_libdir}/opencode-desktop/
 %{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
-%{_datadir}/metainfo/ai.opencode.desktop.metainfo.xml
 
 
 %changelog

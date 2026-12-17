@@ -58,8 +58,11 @@ npm install -g node-gyp
 
 "$BUN" install
 cd packages/cli
+# 2.6.1 moved the embedded web UI from a Vite app to a wasm32 Rust build
+# driven by pwsh + wasm-bindgen-cli; upstream's --skip-web-ui is the supported
+# headless path (the desktop app ships its own UI in opencode-desktop-bin)
 OPENCODE_VERSION=%{version} OPENCODE_CHANNEL=latest \
-  "$BUN" run script/build.ts --single --skip-install
+  "$BUN" run script/build.ts --single --skip-install --skip-web-ui
 
 %install
 export HOME=%{_builddir}/oc-home

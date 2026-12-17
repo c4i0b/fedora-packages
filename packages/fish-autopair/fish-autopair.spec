@@ -20,11 +20,16 @@ Automatic insertion of matching brackets and quotes for the fish shell
 %build
 
 %install
+# upstream drops vendor dirs between releases (2.1.0 has only conf.d): ship
+# whatever it actually installs instead of a file-glob that matches nothing
+filelist=%{_builddir}/%{name}-files.txt
+: > "$filelist"
 install_vendor() {
   # $2: vendor subdir; conf.d already ends in .d, the others do not
   [ -d "$1" ] || return 0
   for f in "$1"/*.fish; do
     install -Dpm644 "$f" "%{buildroot}%{_datadir}/fish/vendor_$2/$(basename "$f")"
+    echo "%{_datadir}/fish/vendor_$2/$(basename "$f")" >> "$filelist"
   done
 }
 install_vendor conf.d conf.d
@@ -38,10 +43,8 @@ for f in conf.d/*.fish functions/*.fish completions/*.fish; do
   fi
 done
 
-%files
+%files -f %{_builddir}/%{name}-files.txt
 %license LICENSE.md
-%{_datadir}/fish/vendor_conf.d/*.fish
-%{_datadir}/fish/vendor_functions.d/*.fish
 
 %changelog
 * Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.1.0-1
