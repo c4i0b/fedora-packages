@@ -74,6 +74,12 @@ exec %{_libdir}/opencode-desktop/$appbin "\$@"
 EOF
 chmod 755 %{buildroot}%{_bindir}/opencode-desktop
 
+# rpm rejects an empty -f list, and 2.6.x ships neither metainfo nor the
+# extra license notices; seed it with the wrapper we always install
+filelist=%{_builddir}/%{name}-files.txt
+: > "$filelist"
+echo "%{_bindir}/opencode-desktop" >> "$filelist"
+
 # Point upstream's desktop entries at our wrapper; keep their file names
 # (they follow the app id and changed in the past)
 for desktop in usr/share/applications/*.desktop; do
@@ -87,8 +93,6 @@ done
 
 # Upstream churns optional payload metadata: ship what is present so a
 # rename/removal/reintroduction needs no spec change
-filelist=%{_builddir}/%{name}-files.txt
-: > "$filelist"
 for meta in usr/share/metainfo/*.metainfo.xml; do
   [ -f "$meta" ] || continue
   install -Dpm644 "$meta" "%{buildroot}%{_datadir}/metainfo/${meta##*/}"
@@ -107,7 +111,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
 %files -f %{_builddir}/%{name}-files.txt
 %license LICENSE
-%{_bindir}/opencode-desktop
 %{_libdir}/opencode-desktop/
 %{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*.png
