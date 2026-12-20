@@ -1,5 +1,5 @@
 Name:           waydroid-helper
-Version:        0.3.4
+Version:        0.3.5
 Release:        1%{?dist}
 Summary:        A GUI application for Waydroid configuration and extension installation
 
@@ -82,6 +82,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.jaoushingan.Waydr
 %{_userunitdir}/waydroid-monitor.service
 
 %changelog
+* Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.3.5-1
+- Update to 0.3.5
+
 * Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.3.4-1
 - Update to 0.3.4
 
