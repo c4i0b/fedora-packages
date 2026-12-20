@@ -13,7 +13,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           opencode
-Version:        2.6.5
+Version:        2.6.6
 Release:        1%{?dist}
 Summary:        Open source AI coding agent for the terminal, IDE, and desktop
 
@@ -93,6 +93,9 @@ install -Dpm644 opencode.fish %{buildroot}%{fish_completions_dir}/opencode.fish
 %{fish_completions_dir}/opencode.fish
 
 %changelog
+* Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.6-1
+- Update to 2.6.6
+
 * Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.6.5-1
 - Update to 2.6.5
 
