@@ -1,5 +1,5 @@
 Name:           zapzap
-Version:        7.5.1
+Version:        7.5.3
 Release:        1%{?dist}
 Summary:        WhatsApp desktop application written in PyQt6 + QtWebEngine
 
@@ -59,5 +59,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.rtosta.zapzap.des
 %{_metainfodir}/*.xml
 
 %changelog
+* Mon Dec 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 7.5.3-1
+- Update to 7.5.3
+
 * Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 7.5.1-1
 - Initial package
