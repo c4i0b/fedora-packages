@@ -1,5 +1,5 @@
 Name:           fetch
-Version:        2.3.0
+Version:        3.0.0
 Release:        1%{?dist}
 Summary:        Animated 3D fetch tool for your terminal
 
@@ -33,5 +33,8 @@ from /proc, /sys and GTK config — no external dependencies beyond libm.
 %{_bindir}/fetch
 
 %changelog
+* Mon Dec 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.0.0-1
+- Update to 3.0.0
+
 * Sun Oct 25 2026 Caio Bruno <cbrunofb@gmail.com> - 2.3.0-1
 - Initial package
