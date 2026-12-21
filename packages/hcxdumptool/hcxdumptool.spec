@@ -1,5 +1,5 @@
 Name:           hcxdumptool
-Version:        8.1.0
+Version:        8.1.1
 Release:        1%{?dist}
 Summary:        Small tool to capture packets from wireless interfaces
 
@@ -40,6 +40,9 @@ install -Dpm644 man/hcxdumptool.1 %{buildroot}%{_mandir}/man1/hcxdumptool.1
 %{_mandir}/man1/hcxdumptool.1*
 
 %changelog
+* Mon Dec 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 8.1.1-1
+- Update to 8.1.1
+
 * Mon Nov 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 8.1.0-1
 - Update to 8.1.0
 
