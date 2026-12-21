@@ -50,6 +50,130 @@ pure-Rust codecs and reads Lottie, SVG, PSD and PDF assets.
 # git-sourced crates (craft-libs) need the source replacements cargo vendor
 # printed; the prep macro only rewrites crates-io
 cat vendor-deps/git-sources.conf >> .cargo/config.toml
+%if 0%{?fedora} == 43
+# F43's rustc pairs a pre-LLVM-19 backend with a newer stdarch: any use of
+# the avx512 VNNI dpbusd intrinsics (512- and 256-bit) dies with "intrinsic
+# signature mismatch" (toolchain-wide; docs/packaging/rust.md). cfg out
+# candle-core's avx512-vnni kernels there and reroute the 256-bit vnni dot
+# product to candle's own exact avx2 stand-in (q4k/q6k ranges don't
+# saturate); q8_0, which needs true dpbusd, is gated off and falls back to
+# candle's generic kernels. Asserts fail loud if candle reshapes the file.
+python3 - <<'PYEOF'
+import json, hashlib, pathlib
+p = pathlib.Path("vendor-deps/candle-core/src/quantized/repack_x86.rs")
+s = p.read_text()
+
+attr = '#[target_feature(enable = "avx512f,avx512vnni,avx512bw")]'
+assert s.count(attr) == 4, "candle repack_x86: expected 4 vnni kernels"
+s = s.replace(attr, "    #[cfg(any())]\n" + attr)
+
+old = """                    if lv == X86Level::Avx512Vnni {
+                        matmul_unit_512(packed, lhs_q, kb, nt, m0, mt, dst_ptr, n);
+                    } else {
+                        matmul_unit_256(
+                            packed,
+                            lhs_q,
+                            kb,
+                            nt,
+                            m0,
+                            mt,
+                            dst_ptr,
+                            n,
+                            lv == X86Level::AvxVnni,
+                        );
+                    }
+"""
+new = """                    matmul_unit_256(
+                        packed,
+                        lhs_q,
+                        kb,
+                        nt,
+                        m0,
+                        mt,
+                        dst_ptr,
+                        n,
+                        lv == X86Level::AvxVnni,
+                    );
+"""
+assert s.count(old) == 1, "candle repack_x86: dispatch shape drifted"
+s = s.replace(old, new)
+
+# gemv_fused is 512-bit only but gated on level() == Avx512Vnni by its caller;
+# redirect its body to the 256-bit tier (math-correct even if ever reached)
+old = """                    matmul_unit_512(
+                        parts_ref[pi].0,
+                        lhs_q,
+                        kb,
+                        nt,
+                        m0,
+                        mt,
+                        dst_ptr as *mut f32,
+                        n,
+                    );
+"""
+new = """                    matmul_unit_256(
+                        parts_ref[pi].0,
+                        lhs_q,
+                        kb,
+                        nt,
+                        m0,
+                        mt,
+                        dst_ptr as *mut f32,
+                        n,
+                        false,
+                    );
+"""
+assert s.count(old) == 1, "candle repack_x86: gemv_fused shape drifted"
+s = s.replace(old, new)
+
+# 256-bit tier: reroute the vnni dot product to candle's own exact avx2
+# stand-in (dp_avx2: maddubs+madd; q4k/q6k value ranges never saturate)
+old = ', dp_vnni, "avx2,avxvnni,fma")'
+assert s.count(old) == 2, "candle repack_x86: vnni macro args drifted"
+s = s.replace(old, ', dp_avx2, "avx2,avxvnni,fma")')
+
+# dp_vnni and q8_0_tile2_avxvnni still carry the broken intrinsics: cfg them
+# out (q8_0 has no exact non-vnni kernel — select() gates the dtype off)
+for dead in ('#[target_feature(enable = "avx2,avxvnni")]',
+             '#[target_feature(enable = "avx2,avxvnni,fma")]'):
+    assert s.count(dead) == 1, "candle repack_x86: vnni helper drifted"
+    s = s.replace(dead, "    #[cfg(any())]\n" + dead)
+
+old = """            PackedX86::Q8_0(tiles) => {
+                for s in (0..8).step_by(2) {
+                    kernels256::q8_0_tile2_avxvnni(
+                        &tiles[nt * (kb * 8) + b * 8 + s],
+                        &tiles[nt * (kb * 8) + b * 8 + s + 1],
+                        &act_refs[..mt],
+                        s,
+                        &mut acc,
+                    );
+                }
+            }
+"""
+new = """            // q8_0 has no exact non-vnni 256-bit kernel; select() gates it off
+            PackedX86::Q8_0(_) => unreachable!("Q8_0 gated off without VNNI"),
+"""
+assert s.count(old) == 1, "candle repack_x86: Q8_0 arm drifted"
+s = s.replace(old, new)
+
+# never select q8_0 (needs true dpbusd); Avx512Vnni is already unreachable
+old = "        D::Q8_0 => lv != X86Level::Avx2,"
+assert s.count(old) == 1, "candle repack_x86: select() drifted"
+s = s.replace(old, "        D::Q8_0 => lv == X86Level::Avx512Vnni,")
+
+# never detect avx512vnni: level() falls through to AvxVnni/Avx2
+det = 'is_x86_feature_detected!("avx512vnni")'
+assert s.count(det) == 1, "candle repack_x86: level() drifted"
+s = s.replace(det, "false")
+
+p.write_text(s)
+cj = pathlib.Path("vendor-deps/candle-core/.cargo-checksum.json")
+d = json.loads(cj.read_text())
+d["files"]["src/quantized/repack_x86.rs"] = hashlib.sha256(p.read_bytes()).hexdigest()
+cj.write_text(json.dumps(d))
+PYEOF
+%endif
 
 %build
 # %%cargo_build cannot select a workspace member: its -n flag is

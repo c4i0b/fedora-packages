@@ -116,9 +116,10 @@
   re-check the set on every wgpu major bump.
 - F43's rustc pairs an older backend with a newer stdarch: any crate using
   the avx512 VNNI intrinsic dies with "intrinsic signature mismatch" —
-  pdfcraft (rten-gemm) and lightcraft (candle-core) carry %prep source
-  carves with loud anchor asserts; re-check which releases need them on
-  each branch.
+  pdfcraft (rten-gemm), lightcraft and effectcraft (candle-core) carry
+  %prep source carves with loud anchor asserts; re-check which releases
+  need them on each branch (a new craft app pulling candle-core needs the
+  same carve).
 - `aws-lc-sys` (common via rustls/reqwest) refuses RPM's `-O2`: drop it with
   `%global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')` —
   plain `export CFLAGS` gets overridden by the %cargo macros.
