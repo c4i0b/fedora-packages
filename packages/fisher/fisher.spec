@@ -1,5 +1,5 @@
 Name:           fisher
-Version:        4.4.8
+Version:        5.0.0
 Release:        1%{?dist}
 Summary:        A plugin manager for the Fish shell
 
@@ -41,5 +41,8 @@ fish -n completions/fisher.fish
 %{fish_completions_dir}/fisher.fish
 
 %changelog
+* Mon Dec 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 5.0.0-1
+- Update to 5.0.0
+
 * Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 4.4.8-1
 - Initial package
