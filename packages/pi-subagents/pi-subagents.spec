@@ -6,8 +6,8 @@
 %global extdir %{_datadir}/pi-coding-agent/extensions/%{name}
 
 Name:           pi-subagents
-Version:        0.90.0
-Release:        2%{?dist}
+Version:        0.91.0
+Release:        1%{?dist}
 Summary:        Subagent delegation and scripted workflows for the pi coding agent
 BuildArch:      noarch
 
@@ -71,6 +71,9 @@ echo "    pi install %{extdir}"
 %{extdir}
 
 %changelog
+* Mon Dec 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.91.0-1
+- Update to 0.91.0
+
 * Sun Nov 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.90.0-2
 - Print the per-user activation command at install time
 
