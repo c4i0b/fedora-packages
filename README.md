@@ -26,9 +26,9 @@ Packages are built from source whenever practical: vendored at SRPM time for Go/
 
 | package | chroots | build |
 |---|---|---|
-| effectcraft | fedora 43: 0.26.0 → 0.27.0 | [#11566737](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11566737/) |
+| effectcraft | fedora 43: 0.26.0 → 0.27.0 | [#11568870](https://copr.fedorainfracloud.org/coprs/caiobruno/fedora-packages/build/11568870/) |
 
-*Updated 2026-12-20 18:48 UTC*
+*Updated 2026-12-21 06:16 UTC*
 <!-- build-status end -->
 
 ## Per-package build
