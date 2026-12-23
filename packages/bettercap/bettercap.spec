@@ -1,5 +1,5 @@
 %global goipath         github.com/bettercap/bettercap/v2
-Version:        2.42.0
+Version:        2.43.0
 
 %gometa -L -f
 
@@ -41,6 +41,9 @@ install -m 0755 -vp %{gobuilddir}/bin/* %{buildroot}%{_bindir}/
 %{_bindir}/bettercap
 
 %changelog
+* Wed Dec 23 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.43.0-1
+- Update to 2.43.0
+
 * Sat Nov 21 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.42.0-1
 - Update to 2.42.0
 
