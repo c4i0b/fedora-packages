@@ -1,5 +1,5 @@
 %global goipath         github.com/charmbracelet/crush
-Version:        1.2.0
+Version:        1.2.1
 
 %gometa -L -f
 
@@ -72,6 +72,9 @@ install -Dpm644 crush.1 %{buildroot}%{_mandir}/man1/crush.1
 %{_mandir}/man1/crush.1*
 
 %changelog
+* Thu Dec 24 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.2.1-1
+- Update to 1.2.1
+
 * Thu Dec 24 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.2.0-1
 - Update to 1.2.0
 
