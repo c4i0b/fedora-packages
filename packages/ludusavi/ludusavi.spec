@@ -1,5 +1,5 @@
 Name:           ludusavi
-Version:        0.31.0
+Version:        0.32.1
 Release:        1%{?dist}
 Summary:        Game save backup tool
 
@@ -59,5 +59,8 @@ install -Dpm644 ludusavi.fish %{buildroot}%{fish_completions_dir}/ludusavi.fish
 %{fish_completions_dir}/ludusavi.fish
 
 %changelog
+* Thu Dec 24 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.32.1-1
+- Update to 0.32.1
+
 * Fri Oct 16 2026 Caio Bruno <cbrunofb@gmail.com> - 0.31.0-1
 - Initial package
