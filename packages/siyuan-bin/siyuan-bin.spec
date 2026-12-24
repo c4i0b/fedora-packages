@@ -14,7 +14,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           siyuan-bin
-Version:        3.9.0
+Version:        3.9.1
 Release:        1%{?dist}
 Summary:        Privacy-first personal knowledge management system (Electron)
 
@@ -106,5 +106,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/mime/packages/*.xml
 
 %changelog
+* Thu Dec 24 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.9.1-1
+- Update to 3.9.1
+
 * Fri Dec 11 2026 Caio Bruno <cbrunofb@gmail.com> - 3.9.0-1
 - Initial package (upstream Linux Electron RPM repackaged, -bin policy)
