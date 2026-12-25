@@ -6,7 +6,7 @@
 ExclusiveArch:  x86_64 aarch64
 
 Name:           omo-bin
-Version:        5.1.184
+Version:        5.1.192
 Release:        1%{?dist}
 Summary:        AI agent harness with multi-model orchestration and memory
 Obsoletes:      omo
@@ -45,6 +45,9 @@ HOME=%{_builddir}/omo-home %{buildroot}%{_bindir}/omo --version
 
 
 %changelog
+* Fri Dec 25 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 5.1.192-1
+- Update to 5.1.192
+
 * Wed Dec 23 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 5.1.184-1
 - Update to 5.1.184
 
