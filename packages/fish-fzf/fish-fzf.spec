@@ -1,5 +1,5 @@
 Name:           fish-fzf
-Version:        11.1
+Version:        12.0
 Release:        1%{?dist}
 Summary:        fzf key bindings for the fish shell
 BuildArch:      noarch
@@ -44,6 +44,9 @@ done
 %{_datadir}/fish/vendor_completions.d/fzf_configure_bindings.fish
 
 %changelog
+* Fri Dec 25 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 12.0-1
+- Update to 12.0
+
 * Thu Dec 24 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 11.1-1
 - Update to 11.1
 
