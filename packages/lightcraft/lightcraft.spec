@@ -1,5 +1,5 @@
 Name:           lightcraft
-Version:        0.23.0
+Version:        0.24.0
 Release:        1%{?dist}
 Summary:        Non-destructive photo library and raw developer
 
@@ -224,6 +224,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Fri Dec 25 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.24.0-1
+- Update to 0.24.0
+
 * Mon Dec 14 2026 Caio Bruno <cbrunofb@gmail.com> - 0.23.0-1
 - Update to 0.23.0
 
