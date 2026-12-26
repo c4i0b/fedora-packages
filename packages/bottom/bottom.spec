@@ -1,5 +1,5 @@
 Name:           bottom
-Version:        0.15.0
+Version:        0.16.1
 Release:        1%{?dist}
 Summary:        Graphical process/system monitor with TUI (btm)
 
@@ -38,6 +38,9 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 %{_bindir}/btm
 
 %changelog
+* Sat Dec 26 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.16.1-1
+- Update to 0.16.1
+
 * Sun Nov 01 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.15.0-1
 - Update to 0.15.0
 
