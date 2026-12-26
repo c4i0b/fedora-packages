@@ -1,5 +1,5 @@
 Name:           lightcraft
-Version:        0.23.0
+Version:        0.24.0
 Release:        1%{?dist}
 Summary:        Non-destructive photo library and raw developer
 
@@ -8,14 +8,20 @@ URL:            https://github.com/storytold/lightcraft
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
 Source2:        ui-feature.patch
-# 0.23.0's ui-egui imports craft::automation::ui, but craft's
-# automation-agents forwards only "agents" to craft-automation. The workspace
+# ui-egui imports craft::automation::ui, but craft's automation-agents
+# forwards only "agents" to craft-automation. The workspace
 # pin's features never reach the "-p lightcraft" graph, so request "ui" on the
 # consumer edge. vendor-sources.py applies this before cargo vendor (a build-
 # time edit leaves the feature's closure out of vendor.tar.zst and cargo then
 # dies offline on the craft-libs git source); Source0 is repacked with the
 # matching lock entry, so the prep section only has to guard the result.
 # cargo-patch: ui-feature.patch
+# harfbuzz-subset-sys compiles the subsetter from ../../src of its repo
+# checkout (the crate lives in rust/), which a flattened vendor tree lacks;
+# keep the pinned harfbuzz tree as its own source (see the prep step, and
+# bump the rev when Cargo.lock moves it — the guard fails loud)
+%global harfbuzz_rev f32ed1e548eaa8852bff47e49a90629a013a2faa
+Source3:        https://github.com/storytold/harfbuzz/archive/%{harfbuzz_rev}.tar.gz
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
@@ -53,6 +59,8 @@ metadata so originals are never modified.
 
 %prep
 %autosetup -n %{name}-%{version} -p1 -a 1
+# autosetup honors only the last -a, so Source3 is unpacked by hand
+tar -xf %{SOURCE3}
 %cargo_prep -v vendor-deps
 # git-sourced crates (craft-libs) need the source replacements cargo vendor
 # printed; the prep macro only rewrites crates-io
@@ -62,6 +70,15 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 grep -q '^craft-automation = { workspace = true, features = \["ui"\] }$' crates/ui-egui/Cargo.toml \
     || { echo "error: ui-feature.patch missing from Source0; re-run vendoring" >&2
          exit 1; }
+# cargo vendor flattens a git subdirectory package, so harfbuzz-subset-sys's
+# ../../src (the harfbuzz repo root, two levels above rust/) resolves to the
+# workspace root instead of the checkout. Make that path point at Source3;
+# rewriting the vendored build.rs would break cargo's checksum instead.
+grep -qF "harfbuzz.git?rev=%{harfbuzz_rev}" Cargo.lock \
+    || { echo "error: Cargo.lock no longer pins harfbuzz %{harfbuzz_rev}; update harfbuzz_rev" >&2
+         exit 1; }
+test ! -e src
+ln -s harfbuzz-%{harfbuzz_rev}/src src
 %if 0%{?fedora} == 43
 # F43's rustc pairs a pre-LLVM-19 backend with a newer stdarch: any use of
 # the avx512 VNNI dpbusd intrinsics (512- and 256-bit) dies with "intrinsic
@@ -224,6 +241,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Sat Dec 26 2026 Caio Bruno <cbrunofb@gmail.com> - 0.24.0-1
+- Update to 0.24.0
+
 * Mon Dec 14 2026 Caio Bruno <cbrunofb@gmail.com> - 0.23.0-1
 - Update to 0.23.0
 

@@ -1,7 +1,12 @@
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 97c613e..9acbcc5 100644
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
-@@ -56,3 +56,4 @@
+@@ -57,6 +57,7 @@ toml = "1"
  craft-update = { workspace = true }
  # Agents in the open window: the agent link host and the Settings › AI Agents page.
  craft = { workspace = true, features = ["automation-agents"] }
 +craft-automation = { workspace = true, features = ["ui"] }
+ 
+ [target.'cfg(target_os = "macos")'.dependencies]
+ objc2 = { workspace = true }

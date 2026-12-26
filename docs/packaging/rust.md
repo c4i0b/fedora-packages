@@ -69,17 +69,20 @@
   vendor`, so the closure and lock entry land in the SRPM and Source0 is
   repacked. A build-time sed instead leaves the closure out of
   vendor.tar.zst and cargo --offline dies on the git source (`failed to
-  load source for dependency …`). Guard in %prep that Source0 carries the
-  edit; drop patch and guard once upstream forwards the feature.
+  load source for dependency …`). Generate the patch with git (balanced
+  context; GNU patch 2.8.1 rejects a hand-written hunk whose trailing
+  context is thinner than the leading context unless it ends at EOF).
+  Guard in %prep that Source0 carries the edit; drop patch and guard once
+  upstream forwards the feature.
 - A git crate that lives in a repo subdirectory can reference files above
   its package root (`harfbuzz-subset-sys` at `rust/` compiles
   `../../src/harfbuzz-subset.cc`); `cargo vendor` flattens the package, so
   those paths point outside the tree and the build dies with "No such file
   or directory". Ship the enclosing repo as its own Source pinned to the
   lock rev and make the expected relative path resolve to it in %prep
-  (wordcraft symlinks the root `src`); do not edit the vendored build.rs,
-  cargo rejects the changed checksum. Guard that the lock still carries
-  the pin so a bump fails loud.
+  (wordcraft and lightcraft symlink the root `src`); do not edit the
+  vendored build.rs, cargo rejects the changed checksum. Guard that the
+  lock still carries the pin so a bump fails loud.
 - A `[patch.crates-io]` entry for a crate nothing in the graph depends on is
   never vendored, yet cargo eagerly validates every patch entry against the
   directory source and aborts — vendor-sources.py drops unvendored **git**
