@@ -1,5 +1,5 @@
 Name:           limusic
-Version:        2.0.0
+Version:        2.0.1
 Release:        1%{?dist}
 Summary:        Native desktop YouTube Music client (Rust + GPUI)
 
@@ -124,6 +124,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/icons/hicolor/*/apps/limusic-native.png
 
 %changelog
+* Sun Dec 27 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.0.1-1
+- Update to 2.0.1
+
 * Sat Dec 26 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.0.0-1
 - Update to 2.0.0
 
