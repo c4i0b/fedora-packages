@@ -95,6 +95,16 @@
   in %build and `install -Dm755 target/release/<crate>` in %install (the
   prep macro symlinks target/release to the rpm profile); `%cargo_install`
   from a member dir demands a local Cargo.lock and dies offline.
+- A tree can hold more than one Cargo workspace with its own Cargo.lock
+  (limusic 2.0.0: root engine + `limusic-login`, `native/` GPUI app):
+  list the extra manifest with `# cargo-sync: <Cargo.toml>` in the spec.
+  vendor-sources.py vendors each extra workspace with `--versioned-dirs`
+  into the same `vendor-deps/` (crates shared between workspaces must have
+  identical checksums), and `%build` then runs `cargo` inside that extra
+  workspace so its committed `.cargo/config.toml` applies (limusic's sets
+  `target-dir = "../target"`); cargo still inherits the root
+  `.cargo/config.toml` written by `%cargo_prep` (offline, vendored source,
+  `profile.rpm`).
 - Heavy Rust trees and COPR's hard 5 h timeout: worker speed varies wildly
   (pdfcraft's F45 build 11409393 died mid-compile at exactly 18000 s while
   vectorcraft, same tree family with the knobs, built the same chroot in

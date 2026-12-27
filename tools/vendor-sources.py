@@ -30,6 +30,10 @@ CARGO_UPDATE = re.compile(r"^#\s*cargo-update:\s*(.+?)\s*$", re.M)
 # before vendoring, for a build-time manifest edit whose dependency closure
 # must land in vendor.tar.zst (Source0 gets repacked with the new lock entry)
 CARGO_PATCH = re.compile(r"^#\s*cargo-patch:\s*(\S+)\s*$", re.M)
+# spec comment: `# cargo-sync: <Cargo.toml>` — another Cargo workspace in
+# the same tree (own Cargo.lock, e.g. a nested app beside a library
+# workspace) whose crates are vendored into the same vendor-deps directory
+CARGO_SYNC = re.compile(r"^#\s*cargo-sync:\s*(\S+)\s*$", re.M)
 # the crate the spec actually builds; wins over the depth heuristic when a
 # tree ships several apps with their own lock (quiver-launcher: apps/installer
 # is shallower but apps/launcher/src-tauri is the one %build compiles)
@@ -575,14 +579,17 @@ def flatten_workspace_members(root, repo=None):
 
 # ---- cargo patch filtering -----------------------------------------------------
 
-def drop_unvendored_git_patches(ws):
+def drop_unvendored_git_patches(ws, vendor_dir=None):
     """[patch.crates-io] GIT entries for crates nothing in the graph depends
     on are never vendored, yet cargo validates every patch entry against its
     source and aborts offline — drop them from the tree the binary build
     will extract (the extracted copy dies with the SRPM chroot, so the
     tarball gets re-packed too). PATH entries are always kept: path-patched
-    crates stay in-tree and are never vendored. True when anything dropped."""
+    crates stay in-tree and are never vendored. `vendor_dir` defaults to
+    <ws>/vendor-deps; a synced workspace vendors outside ws. True when
+    anything dropped."""
     dropped = False
+    vd = Path(vendor_dir) if vendor_dir is not None else Path(ws) / "vendor-deps"
     for cm in Path(ws).rglob("Cargo.toml"):
         if any(p.startswith("vendor") for p in cm.relative_to(ws).parts[:-1]):
             continue
@@ -601,8 +608,8 @@ def drop_unvendored_git_patches(ws):
                 m = re.match(r"([A-Za-z0-9_-]+)\s*=\s*\{\s*git", line)
                 if m:
                     crate = m.group(1)
-                    vendored = (Path(ws) / "vendor-deps" / crate).is_dir() or \
-                        bool(list((Path(ws) / "vendor-deps").glob(crate + "-[0-9]*")))
+                    vendored = (vd / crate).is_dir() or \
+                        bool(list(vd.glob(crate + "-[0-9]*")))
                     if not vendored:
                         log(f"dropping unvendored git patch entry: {crate} ({cm})")
                         dropped = True
@@ -1162,6 +1169,61 @@ def apply_cargo_patches(ws, spec, spec_text):
     return applied
 
 
+def sync_cargo_workspaces(spec_text, ws, dest):
+    """Vendor each `# cargo-sync: <Cargo.toml>` workspace into `dest`
+    beside the primary workspace's crates. Every workspace vendors with
+    --versioned-dirs so the union has one <name>-<version> directory per
+    crate; crates shared between them must have identical checksum
+    metadata. Returns (git source blocks, changed)."""
+    conf = ""
+    changed = False
+    for rel in CARGO_SYNC.findall(spec_text):
+        manifest = Path(rel)
+        if not manifest.is_absolute():
+            manifest = ws / manifest
+        if manifest.is_dir():
+            manifest = manifest / "Cargo.toml"
+        if not manifest.is_file():
+            die(f"cargo-sync: {rel} manifest not found under {ws}")
+        root = manifest.parent.resolve()
+        lock = root / "Cargo.lock"
+        if not lock.is_file():
+            die(f"cargo-sync: {rel} has no Cargo.lock beside its manifest")
+        lock_before = lock.read_bytes()
+        tmp = Path(tempfile.mkdtemp(prefix="vendor-sync-"))
+        try:
+            args = ["cargo", "vendor", "--versioned-dirs", str(tmp)]
+            r = subprocess.run(args + ["--locked"], cwd=root,
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                r = subprocess.run(args, cwd=root,
+                                   capture_output=True, text=True)
+            if r.returncode != 0:
+                sys.stderr.write(r.stderr)
+                die(f"cargo vendor failed for cargo-sync workspace {rel}")
+            if lock.read_bytes() != lock_before:
+                changed = True
+            if drop_unvendored_git_patches(root, tmp):
+                changed = True
+            for entry in sorted(tmp.iterdir()):
+                if not entry.is_dir():
+                    continue
+                target = dest / entry.name
+                if target.exists():
+                    ca = target / ".cargo-checksum.json"
+                    cb = entry / ".cargo-checksum.json"
+                    if not (ca.is_file() and cb.is_file()
+                            and ca.read_bytes() == cb.read_bytes()):
+                        die(f"cargo-sync: vendored crate {entry.name} "
+                            "differs between workspaces")
+                    continue
+                shutil.move(str(entry), str(target))
+            conf += git_source_blocks(r.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return conf, changed
+
+
 def vendor_cargo(spec, spec_text):
     if shutil.which("cargo") is None:
         dnf_install(["cargo", "rust-packaging"])
@@ -1187,12 +1249,15 @@ def vendor_cargo(spec, spec_text):
         changed = True
     # vendor into a fresh dir name: some trees already carry a "vendor" dir
     reset_dup_pin_state(ws)
-    r = subprocess.run(["cargo", "vendor", "--locked", "vendor-deps"],
+    # synced workspaces union into the same dir: versioned crate dirs keep
+    # shared name/version collisions from clobbering each other
+    vend = ["--versioned-dirs"] if CARGO_SYNC.search(spec_text) else []
+    r = subprocess.run(["cargo", "vendor", *vend, "--locked", "vendor-deps"],
                        cwd=ws, capture_output=True, text=True)
     if r.returncode != 0:
         # a repacked Source0 may carry a lock resolved against our path
         # patches: --locked refuses it before any duplicate surfaces
-        r = subprocess.run(["cargo", "vendor", "vendor-deps"],
+        r = subprocess.run(["cargo", "vendor", *vend, "vendor-deps"],
                            cwd=ws, capture_output=True, text=True)
     # each pin unifies one git repo at one rev; a wrong rev choice surfaces
     # as a feature error and is retried with the next candidate
@@ -1202,7 +1267,7 @@ def vendor_cargo(spec, spec_text):
             and pin_duplicate_git_crate(r.stderr, ws, tried):
         pins += 1
         changed = True
-        r = subprocess.run(["cargo", "vendor", "vendor-deps"],
+        r = subprocess.run(["cargo", "vendor", *vend, "vendor-deps"],
                            cwd=ws, capture_output=True, text=True)
         if r.returncode != 0:
             cause = [l for l in r.stderr.splitlines()
@@ -1210,14 +1275,19 @@ def vendor_cargo(spec, spec_text):
             log(f"attempt {pins} still failing: "
                 + " | ".join(cause[:3][:3]))
     if r.returncode != 0:
-        r = subprocess.run(["cargo", "vendor", "vendor-deps"],
+        r = subprocess.run(["cargo", "vendor", *vend, "vendor-deps"],
                            cwd=ws, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         die("cargo vendor failed")
     if drop_unvendored_git_patches(ws):
         changed = True
-    Path("git-sources.conf").write_text(git_source_blocks(r.stdout))
+    git_conf = git_source_blocks(r.stdout)
+    sync_conf, sync_changed = sync_cargo_workspaces(
+        spec_text, ws, ws / "vendor-deps")
+    if sync_changed:
+        changed = True
+    Path("git-sources.conf").write_text(git_conf + sync_conf)
     # trees that ship their own vendor/ keep it for the patches: our vendored
     # deps go to a SEPARATE dir — a merged dir breaks (registry replacement
     # demands checksums the patched copies lack, and drops the vendored ones)
