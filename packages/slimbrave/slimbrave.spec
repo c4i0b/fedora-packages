@@ -1,5 +1,5 @@
 Name:           slimbrave
-Version:        2.4.4
+Version:        2.4.5
 Release:        1%{?dist}
 Summary:        Debloat and harden Brave Browser using Chromium enterprise policies
 
@@ -33,6 +33,9 @@ python3 -m py_compile slimbrave-linux.py
 %{_bindir}/slimbrave
 
 %changelog
+* Sun Dec 27 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.4.5-1
+- Update to 2.4.5
+
 * Sat Dec 19 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.4.4-1
 - Update to 2.4.4
 
