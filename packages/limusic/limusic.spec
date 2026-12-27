@@ -76,7 +76,7 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 
 %install
 # The app finds limusic-login beside its real executable (current_exe).
-appdir=%{_libexecdir}/limusic-native
+appdir=%{buildroot}%{_libexecdir}/limusic-native
 install -Dpm755 target/release/limusic-native "$appdir/limusic-native"
 install -Dpm755 target/release/limusic-login "$appdir/limusic-login"
 install -d %{buildroot}%{_bindir}
