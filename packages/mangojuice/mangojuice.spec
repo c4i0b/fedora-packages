@@ -13,6 +13,8 @@ BuildRequires:  gcc
 BuildRequires:  vala
 BuildRequires:  libadwaita-devel
 BuildRequires:  libgee-devel
+BuildRequires:  pkgconfig(libsoup-3.0)
+BuildRequires:  pkgconfig(libarchive)
 BuildRequires:  gettext
 BuildRequires:  desktop-file-utils
 
