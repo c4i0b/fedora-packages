@@ -101,8 +101,9 @@ for png in assets/icons/*.png; do
   base=$(basename "$png" .png)
   case "$base" in
     icon) size=512 ;;
-    *@2x) size=$(( ${base%%x*} * 2 )) ;;
-    *x*) size=${base%%x*} ;;
+    *x*)
+      size=$(printf '%s\n' "$base" | cut -dx -f1)
+      [ "${base#*@}" = "$base" ] || size=$((size * 2)) ;;
     *) continue ;;
   esac
   install -Dpm644 "$png" \
