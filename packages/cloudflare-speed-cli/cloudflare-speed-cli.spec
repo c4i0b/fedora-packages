@@ -1,5 +1,5 @@
 Name:           cloudflare-speed-cli
-Version:        1.0.12
+Version:        1.1.1
 Release:        1%{?dist}
 Summary:        Cloudflare-based internet speed test with optional TUI
 
@@ -46,6 +46,9 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 %{_bindir}/cloudflare-speed-cli
 
 %changelog
+* Tue Dec 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.1.1-1
+- Update to 1.1.1
+
 * Tue Nov 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.12-1
 - Update to 1.0.12
 
