@@ -1,5 +1,5 @@
 %global goipath         github.com/librespeed/speedtest-cli
-Version:        1.0.15
+Version:        1.0.16
 
 %gometa -L -f
 
@@ -47,6 +47,9 @@ install -m 0755 -vp %{gobuilddir}/bin/*      %{buildroot}%{_bindir}/
 %{_bindir}/librespeed-cli
 
 %changelog
+* Tue Dec 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.16-1
+- Update to 1.0.16
+
 * Tue Nov 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.15-1
 - Update to 1.0.15
 
