@@ -1,5 +1,5 @@
 %global goipath         github.com/steveyegge/beads
-Version:        1.5.0
+Version:        1.5.1
 
 %gometa -L -f
 
@@ -67,6 +67,9 @@ install -Dpm644 bd.zsh  %{buildroot}%{zsh_completions_dir}/_bd
 %{zsh_completions_dir}/_bd
 
 %changelog
+* Wed Dec 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.1-1
+- Update to 1.5.1
+
 * Wed Dec 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.0-1
 - Update to 1.5.0
 
