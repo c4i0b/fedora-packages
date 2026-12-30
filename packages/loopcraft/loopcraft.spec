@@ -1,5 +1,6 @@
-# Upstream has no stable tags/releases (nightly prereleases only): pinned
-# commit snapshot, bump manually
+# Upstream has no stable tags/releases yet (nightly prereleases only): pinned
+# commit snapshot, bump manually. Once a stable release exists, add
+# packages/loopcraft/upstream (storytold/loopcraft) and track releases.
 %global commit c18f997803778656418abff2c1646969107b638f
 
 Name:           loopcraft
