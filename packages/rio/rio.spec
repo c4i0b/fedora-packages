@@ -1,5 +1,5 @@
 Name:           rio
-Version:        0.6.0
+Version:        0.6.1
 Release:        1%{?dist}
 Summary:        Hardware-accelerated terminal emulator built with Rust
 
@@ -62,6 +62,9 @@ target/rpm/rio --version
 %{_datadir}/terminfo/x/xterm-rio
 
 %changelog
+* Wed Dec 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.6.1-1
+- Update to 0.6.1
+
 * Sat Dec 26 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.6.0-1
 - Update to 0.6.0
 
