@@ -1,5 +1,5 @@
 Name:           xh
-Version:        0.26.3
+Version:        0.26.4
 Release:        1%{?dist}
 Summary:        Friendly and fast tool for sending HTTP requests (httpie clone)
 
@@ -54,5 +54,8 @@ install -Dpm644 xh.fish %{buildroot}%{fish_completions_dir}/xh.fish
 %{fish_completions_dir}/xh.fish
 
 %changelog
+* Thu Dec 31 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.26.4-1
+- Update to 0.26.4
+
 * Thu Oct 29 2026 Caio Bruno <cbrunofb@gmail.com> - 0.26.3-1
 - Initial package
