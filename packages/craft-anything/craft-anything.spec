@@ -1,5 +1,5 @@
 Name:           craft-anything
-Version:        0.7.0
+Version:        0.8.0
 Release:        1%{?dist}
 Summary:        Understand how any software works, then craft your own
 
@@ -104,5 +104,8 @@ HOME=%{_builddir} %{buildroot}%{_bindir}/%{name}-cli --version >/dev/null
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.8.0-1
+- Update to 0.8.0
+
 * Wed Dec 30 2026 Caio Bruno <cbrunofb@gmail.com> - 0.7.0-1
 - Initial package
