@@ -1,5 +1,5 @@
 Name:           mise
-Version:        2026.12.23
+Version:        2027.1.0
 Release:        1%{?dist}
 Summary:        Polyglot runtime and tool version manager (modern asdf)
 
@@ -64,6 +64,9 @@ install -Dpm644 mise.fish %{buildroot}%{fish_completions_dir}/mise.fish
 %{fish_completions_dir}/mise.fish
 
 %changelog
+* Sat Jan 02 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2027.1.0-1
+- Update to 2027.1.0
+
 * Thu Dec 31 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2026.12.23-1
 - Update to 2026.12.23
 
